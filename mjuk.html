@@ -670,7 +670,7 @@ function renderExamStart(){
       <li><b>Listening</b>${m.listening ? ` (about ${m.listening} minutes)` : ""}: ${LISTEN_HOW}</li>
       <li><b>Writing</b>${m.writing ? ` (about ${m.writing} minutes)` : ""}: make the decisions and write your ${esc(S.writing.label)}.</li>`}
     </ul>
-    ${EX.points ? `<p><b>How it is graded:</b> listening ${pts(EX.points.listening)} and reading ${pts(EX.points.reading)} (every question is worth one point), each turned into a grade; your ${esc(S.writing.label)} gets <b>one overall grade</b> (no points, and the word count isn't marked). ${shareLine(EX.points)}</p>` : ""}
+    ${EX.points ? `<p><b>How it is graded:</b> listening ${pts(EX.points.listening)} and reading ${pts(EX.points.reading)} (every question is worth one point), each turned into a grade; your ${esc(S.writing.label)} is scored on the argument moves, <b>out of 25 points</b>, which give its grade (the word count isn't marked). ${shareLine(EX.points)}</p>` : ""}
     <p>You can move between the tabs at any time and change your answers until you create your submission. You can highlight sentences as in the simulations.</p>
     ${S.ack_disclaimer ? `<div class="ack"><b>Before you start</b><p>${esc(S.disclaimer)}</p>
       <label><input type="checkbox" id="ack" ${st.ack ? "checked" : ""}> I understand</label></div>` : `<p class="muted small">${esc(S.disclaimer)}</p>`}
