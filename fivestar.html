@@ -1474,6 +1474,14 @@ function wireQuestions(sec){
   $("#main").addEventListener("change", upd);
   $("#main").addEventListener("input", e => { if (e.target.type === "text") upd(e); });
 }
+// paper group exams (3 Dec 2026): the options' titles only; the slip comes from the examiner after the first round
+function slipMailHTML(c){
+  return `<details class="mail" id="m_${c.id}" open>
+    <summary><span><span class="from">${esc(c.name)}</span>, <span class="muted">${esc(c.title)}</span><br><span class="subj">${esc(c.subject)}</span></span></summary>
+    <div class="body"><div class="prose">${hlHTML(c.email, c.id, "email")}</div>
+    <div class="offers"><p class="ask">${esc(callName(c.name))} can tell you one more thing. In the exam, after the first round, you choose one of these and ask the examiner for the slip:</p>
+      <ul>${c.offers.map(o => `<li>${esc(o.title)}</li>`).join("")}</ul></div></div></details>`;
+}
 function examMailHTML(c){
   return `<details class="mail" id="m_${c.id}" open>
     <summary><span><span class="from">${esc(c.name)}</span>, <span class="muted">${esc(c.title)}</span><br><span class="subj">${esc(c.subject)}</span></span></summary>
@@ -1541,14 +1549,14 @@ function renderSpeakStart(){
   <header class="bar">${topBar("")}</header>
   <div class="wrap start examstart">
     <h1>${esc(S.title)}</h1>
-    <p class="lede">This is the preparation for your speaking exam. You prepare <b>on your own</b>${SPEAK_LISTEN ? ", with headphones" : ""}${m.prep ? `, for about ${m.prep} minutes` : ""}. ${SPEAK_SOLO ? "Then you go into the exam room and speak with the examiners." : "Then you meet your group and negotiate in front of the examiner."}</p>
+    <p class="lede">${S.room_times ? `Your speaking exam takes ${esc(S.room_times)}, all in the exam room. It starts with about ${num(S.room_reading)} minutes of reading <b>on your own</b>; then you negotiate with your group in front of the examiner. You can look at your role here before the exam.` : `This is the preparation for your speaking exam. You prepare <b>on your own</b>${SPEAK_LISTEN ? ", with headphones" : ""}${m.prep ? `, for about ${m.prep} minutes` : ""}. ${SPEAK_SOLO ? "Then you go into the exam room and speak with the examiners." : "Then you meet your group and negotiate in front of the examiner."}`}</p>
     <ul class="times">
       <li><b>Your brief</b>: who you represent and what they want.${SPEAK_SOLO ? "" : " Each person in your group has a different role."}</li>
       ${SPEAK_LISTEN ? `<li><b>Emails</b> and <b>recordings</b> with information only you have. Answer the listening questions: they count for your mark.</li>` : `<li><b>Emails and messages</b> with information only you have.</li>`}
       <li><b>Deal sheet</b>: the points ${SPEAK_SOLO ? "you discuss in the exam room" : "your group has to agree on"}.</li>
       ${SPEAK_LISTEN ? `<li><b>Hand in</b> your listening answers before the speaking part.</li>` : `<li>Nothing to hand in: the ${SPEAK_SOLO ? "examiners mark" : "examiner marks"} how you speak in the exam room.</li>`}
     </ul>
-    ${!P.listening && P.speaking ? `<p><b>How it is graded:</b> your speaking gets <b>one overall grade</b> in the exam room. The ${S.examiner_q && !SPEAK_SOLO ? "five criteria and Argument" : "five criteria"} under "What the ${SPEAK_SOLO ? "examiners listen" : "examiner listens"} for" show what counts${S.examiner_q && !SPEAK_SOLO ? ": the five language criteria make up two thirds of the grade, and your Argument, from everything you say in the negotiation and your answers to the examiner, one third" : ""}.</p>` : ""}
+    ${!P.listening && P.speaking ? `<p><b>How it is graded:</b> your speaking gets <b>one overall grade</b> in the exam room. The ${S.examiner_q && !SPEAK_SOLO ? "five criteria and Argument" : "five criteria"} under "What the ${SPEAK_SOLO ? "examiners listen" : "examiner listens"} for" show what counts${S.examiner_q && !SPEAK_SOLO ? ": the five language criteria make up two thirds of the grade, and your Argument, from everything you say in the negotiation (and your answers if the examiner asks you something), one third" : ""}.</p>` : ""}
     ${P.listening ? `<p><b>How it is graded:</b> listening ${pts(P.listening)} (one per question, here), turned into a grade · speaking: <b>one overall grade</b> (in the exam room${S.examiner_q && !SPEAK_SOLO ? ": the five criteria two thirds, Argument a third" : ""}). ${shareLine({listening: P.listening, speaking: P.speaking})}</p>` : ""}
     ${S.ack_disclaimer ? `<div class="ack"><b>Before you start</b><p>${esc(S.disclaimer)}</p>
       <label><input type="checkbox" id="ack" ${st.ack ? "checked" : ""}> I understand</label></div>` : `<p class="muted small">${esc(S.disclaimer)}</p>`}
@@ -1559,7 +1567,7 @@ function renderSpeakStart(){
       ${g ? `<fieldset><legend>Your role</legend><div class="choices">${g.map(id => S.roles.find(r => r.id === id)).map(r => `
           <label class="choice"><input type="radio" name="role" value="${r.id}" ${st.pick === r.id ? "checked" : ""}>
             <span><b>${esc(r.id)}: ${esc(roleName(r))}</b></span></label>`).join("")}</div></fieldset>` : ""}`}
-      <button type="button" class="btn" id="go" disabled>Start preparing</button>
+      <button type="button" class="btn" id="go" disabled>${S.room_times ? "Open my role" : "Start preparing"}</button>
     </form>
   </div>`;
   const f = $("#startForm"), ack = $("#ack");
@@ -1585,7 +1593,9 @@ function tabSpeakBrief(){
     ${SPEAK_SOLO ? "" : `<details class="mail spmore"><summary><span class="subj">Your group</span></summary><div class="body">
       <p>You are a group of ${num(spGroup().length)}. You will meet: ${others.map(o => `<b>${esc(roleName(o))}</b>`).join(", ")}. They have their own information: you only find out what they know by talking to them.</p></div></details>`}
     <details class="mail spmore"><summary><span class="subj">In the exam room</span></summary><div class="body">
-      ${SP.room ? `${SP.room.intro ? `<p>${esc(SP.room.intro)}</p>` : ""}<ol class="steps">${SP.room.steps.map(s => `<li>${s}</li>`).join("")}</ol>` : `<ol class="steps">
+      ${SP.room ? `${SP.room.intro ? `<p>${esc(SP.room.intro)}</p>` : ""}<ol class="steps">${SP.room.steps.map(s => `<li>${s}</li>`).join("")}</ol>` : S.room_steps ? `<p>Time: ${esc(S.room_times)}, reading included.</p><ol class="steps">
+        ${S.room_steps[r.characters.some(c => c.offers.length) ? "offers" : "none"].map(s => `<li>${s}</li>`).join("")}
+      </ol>${S.examiner_q ? `<p>${S.examiner_q}</p>` : ""}` : `<ol class="steps">
         <li><b>Your opening</b> (about one minute each): who you represent, what they want and the most important thing you've found out.</li>
         <li><b>The negotiation</b>: agree on the deal sheet together. Something new may come up while you talk.</li>
         ${S.examiner_q && !SPEAK_SOLO ? `<li>${S.examiner_q}</li>` : `<li><b>Questions from the examiner</b> about the deal you made.</li>`}
@@ -1597,10 +1607,10 @@ function tabSpeakEmails(){
   const r = role();
   $("#main").innerHTML = `
     ${colourCodeHTML()}
-    <p>Read your emails. Only you have this information. <b>Tap sentences</b> to highlight them.${r.characters.some(c => c.offers.length) ? ` Some of your contacts can tell you <b>one more thing</b>: you choose what, and you can't change your choice afterwards. Think about what your client needs for the deal sheet.` : ""}</p>
-    ${r.characters.map(c => c.offers.length ? mailHTML(c) : examMailHTML(c)).join("")}
+    <p>Read your emails. Only you have this information. <b>Tap sentences</b> to highlight them.${r.characters.some(c => c.offers.length) ? ` ${S.room_steps ? " Some of your contacts can tell you <b>one more thing</b>. In the exam you choose one option from each after the first round of discussion, when the examiner says, and the examiner gives you that slip. You can't change your choice." : " Some of your contacts can tell you <b>one more thing</b>: you choose what, and you can't change your choice afterwards. Think about what your client needs for the deal sheet."}` : ""}</p>
+    ${r.characters.map(c => !c.offers.length ? examMailHTML(c) : S.room_steps ? slipMailHTML(c) : mailHTML(c)).join("")}
     <section class="nb"><h2 id="nbhead" tabindex="-1">${NB_TITLE}<span id="nbcount"></span></h2><p id="nblive" class="small muted" aria-live="polite"></p><div data-nb="inbox"></div></section>`;
-  r.characters.filter(c => c.offers.length).forEach(wireMail);   // the sims' "one more thing" (good, better, best)
+  if (!S.room_steps) r.characters.filter(c => c.offers.length).forEach(wireMail);   // the sims' "one more thing" (good, better, best)
   refreshNotebook();
 }
 const PLAYS = () => TEACH ? 99 : (SP.listening.plays || 2);
