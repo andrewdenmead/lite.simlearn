@@ -477,6 +477,9 @@ const STORE = "simlearn:" + S.id + ":v" + S.version;
 const PRINTED_AS = {"Show me the data": "The data behind it", "Give me a counter text": "A counter text", "Give me another one of these": "Another text like it"};   // a practice paper's drawer texts, as printed
 const AE2 = S.format === "ae2";   // new AE format: drawers, tags, "which is the better argument?"
 const EXAM = S.format === "exam", EX = S.exam || null;   // written exam: one candidate, questions, no answers in the page
+// The candidate writes on ONE decision of their choice (writing.choose_one, Andrew 3 Dec 2026): ticking A or B on one
+// decision clears the other, and only the chosen one goes into the hand-in ("D2=-" for the other).
+const CHOOSE1 = EXAM && !!(S.writing && S.writing.choose_one);
 const SPEAK = S.format === "speaking", SP = S.speaking || null;
 // Opened with the teacher tool's link (Andrew, 24 Nov 2026: '"open as teacher" should have everything unlocked and
 // perhaps have a button to switch roles'): every follow-up answer and drawer open, no play limit, a role switcher.
@@ -665,13 +668,13 @@ function renderExamStart(){
       <li><b>Situation</b>: a short introduction. Read it first.</li>
       ${EX.listening ? `<li><b>Listening</b>${m.listening ? ` (about ${m.listening} minutes)` : ""}: ${LISTEN_HOW}</li>` : ""}
       <li><b>Reading</b>${m.reading ? ` (about ${m.reading} minutes)` : ""}: an article and ${num(role0().characters.length)} ${DOCS}${readingParts("decisions").length ? ", and a few questions on the Decisions tab" : ""}.</li>
-      <li><b>Writing</b>${m.writing ? ` (about ${m.writing} minutes)` : ""}: make the decisions and write your ${esc(S.writing.label)}.</li>` : `
+      <li><b>Writing</b>${m.writing ? ` (about ${m.writing} minutes)` : ""}: ${CHOOSE1 ? `choose <b>ONE</b> of the ${num(S.decisions.length)} decisions and write your ${esc(S.writing.label)} on it (only that one is marked)` : `make the decisions and write your ${esc(S.writing.label)}`}.</li>` : `
       <li><b>Reading</b>${m.reading ? ` (about ${m.reading} minutes)` : ""}: read the situation and the ${num(role0().characters.length)} documents, and answer the questions beside them.</li>
       <li><b>Listening</b>${m.listening ? ` (about ${m.listening} minutes)` : ""}: ${LISTEN_HOW}</li>
-      <li><b>Writing</b>${m.writing ? ` (about ${m.writing} minutes)` : ""}: make the decisions and write your ${esc(S.writing.label)}.</li>`}
+      <li><b>Writing</b>${m.writing ? ` (about ${m.writing} minutes)` : ""}: ${CHOOSE1 ? `choose <b>ONE</b> of the ${num(S.decisions.length)} decisions and write your ${esc(S.writing.label)} on it (only that one is marked)` : `make the decisions and write your ${esc(S.writing.label)}`}.</li>`}
     </ul>
     ${EX.points ? `<p><b>How it is graded:</b> listening ${pts(EX.points.listening)} and reading ${pts(EX.points.reading)} (every question is worth one point), each turned into a grade; your ${esc(S.writing.label)} is scored on the argument moves, <b>out of 25 points</b>, which give its grade (the word count isn't marked). Write in your own words: copying sentences from the texts costs. ${shareLine(EX.points)}</p>` : ""}
-    <p>You can move between the tabs at any time and change your answers until you create your submission. You can highlight sentences as in the simulations.</p>
+    <p>You can move between the tabs at any time and change your answers until you create your submission. You can highlight sentences as in the simulations.${CHOOSE1 ? " Plan your writing briefly before you start it." : ""}</p>
     ${S.ack_disclaimer ? `<div class="ack"><b>Before you start</b><p>${esc(S.disclaimer)}</p>
       <label><input type="checkbox" id="ack" ${st.ack ? "checked" : ""}> I understand</label></div>` : `<p class="muted small">${esc(S.disclaimer)}</p>`}
     <button type="button" class="btn" id="go">Start the exam</button>
@@ -1471,6 +1474,14 @@ function wireQuestions(sec){
   $("#main").addEventListener("change", upd);
   $("#main").addEventListener("input", e => { if (e.target.type === "text") upd(e); });
 }
+// paper group exams (3 Dec 2026): the options' titles only; the slip comes from the examiner after the first round
+function slipMailHTML(c){
+  return `<details class="mail" id="m_${c.id}" open>
+    <summary><span><span class="from">${esc(c.name)}</span>, <span class="muted">${esc(c.title)}</span><br><span class="subj">${esc(c.subject)}</span></span></summary>
+    <div class="body"><div class="prose">${hlHTML(c.email, c.id, "email")}</div>
+    <div class="offers"><p class="ask">${esc(callName(c.name))} can tell you one more thing. In the exam, after the first round, you choose one of these and ask the examiner for the slip:</p>
+      <ul>${c.offers.map(o => `<li>${esc(o.title)}</li>`).join("")}</ul></div></div></details>`;
+}
 function examMailHTML(c){
   return `<details class="mail" id="m_${c.id}" open>
     <summary><span><span class="from">${esc(c.name)}</span>, <span class="muted">${esc(c.title)}</span><br><span class="subj">${esc(c.subject)}</span></span></summary>
@@ -1538,15 +1549,15 @@ function renderSpeakStart(){
   <header class="bar">${topBar("")}</header>
   <div class="wrap start examstart">
     <h1>${esc(S.title)}</h1>
-    <p class="lede">This is the preparation for your speaking exam. You prepare <b>on your own</b>${SPEAK_LISTEN ? ", with headphones" : ""}${m.prep ? `, for about ${m.prep} minutes` : ""}. ${SPEAK_SOLO ? "Then you go into the exam room and speak with the examiners." : "Then you meet your group and negotiate in front of the examiner."}</p>
+    <p class="lede">${S.room_times ? `Your speaking exam takes ${esc(S.room_times)}, all in the exam room. It starts with about ${num(S.room_reading)} minutes of reading <b>on your own</b>; then you negotiate with your group in front of the examiner. You can look at your role here before the exam.` : `This is the preparation for your speaking exam. You prepare <b>on your own</b>${SPEAK_LISTEN ? ", with headphones" : ""}${m.prep ? `, for about ${m.prep} minutes` : ""}. ${SPEAK_SOLO ? "Then you go into the exam room and speak with the examiners." : "Then you meet your group and negotiate in front of the examiner."}`}</p>
     <ul class="times">
       <li><b>Your brief</b>: who you represent and what they want.${SPEAK_SOLO ? "" : " Each person in your group has a different role."}</li>
       ${SPEAK_LISTEN ? `<li><b>Emails</b> and <b>recordings</b> with information only you have. Answer the listening questions: they count for your mark.</li>` : `<li><b>Emails and messages</b> with information only you have.</li>`}
       <li><b>Deal sheet</b>: the points ${SPEAK_SOLO ? "you discuss in the exam room" : "your group has to agree on"}.</li>
       ${SPEAK_LISTEN ? `<li><b>Hand in</b> your listening answers before the speaking part.</li>` : `<li>Nothing to hand in: the ${SPEAK_SOLO ? "examiners mark" : "examiner marks"} how you speak in the exam room.</li>`}
     </ul>
-    ${!P.listening && P.speaking ? `<p><b>How it is graded:</b> your speaking gets <b>one overall grade</b> in the exam room. The five criteria under "What the ${SPEAK_SOLO ? "examiners listen" : "examiner listens"} for" show what counts${S.roundup && !SPEAK_SOLO ? ", and with your round-up's argument moves they make up the grade (half each)" : ""}.</p>` : ""}
-    ${P.listening ? `<p><b>How it is graded:</b> listening ${pts(P.listening)} (one per question, here), turned into a grade · speaking: <b>one overall grade</b> (in the exam room). ${shareLine({listening: P.listening, speaking: P.speaking})}</p>` : ""}
+    ${!P.listening && P.speaking ? `<p><b>How it is graded:</b> your speaking gets <b>one overall grade</b> in the exam room. The ${S.examiner_q && !SPEAK_SOLO ? "five criteria and Argument" : "five criteria"} under "What the ${SPEAK_SOLO ? "examiners listen" : "examiner listens"} for" show what counts${S.examiner_q && !SPEAK_SOLO ? ": the five language criteria make up two thirds of the grade, and your Argument, from everything you say in the negotiation (and your answers if the examiner asks you something), one third" : ""}.</p>` : ""}
+    ${P.listening ? `<p><b>How it is graded:</b> listening ${pts(P.listening)} (one per question, here), turned into a grade · speaking: <b>one overall grade</b> (in the exam room${S.examiner_q && !SPEAK_SOLO ? ": the five criteria two thirds, Argument a third" : ""}). ${shareLine({listening: P.listening, speaking: P.speaking})}</p>` : ""}
     ${S.ack_disclaimer ? `<div class="ack"><b>Before you start</b><p>${esc(S.disclaimer)}</p>
       <label><input type="checkbox" id="ack" ${st.ack ? "checked" : ""}> I understand</label></div>` : `<p class="muted small">${esc(S.disclaimer)}</p>`}
     <form id="startForm">${SPEAK_SOLO ? `<p><b>Your role:</b> ${esc(roleName(S.roles.find(r => r.id === st.pick)))}</p><input type="radio" name="role" value="${st.pick}" checked hidden>` : `
@@ -1556,7 +1567,7 @@ function renderSpeakStart(){
       ${g ? `<fieldset><legend>Your role</legend><div class="choices">${g.map(id => S.roles.find(r => r.id === id)).map(r => `
           <label class="choice"><input type="radio" name="role" value="${r.id}" ${st.pick === r.id ? "checked" : ""}>
             <span><b>${esc(r.id)}: ${esc(roleName(r))}</b></span></label>`).join("")}</div></fieldset>` : ""}`}
-      <button type="button" class="btn" id="go" disabled>Start preparing</button>
+      <button type="button" class="btn" id="go" disabled>${S.room_times ? "Open my role" : "Start preparing"}</button>
     </form>
   </div>`;
   const f = $("#startForm"), ack = $("#ack");
@@ -1582,10 +1593,12 @@ function tabSpeakBrief(){
     ${SPEAK_SOLO ? "" : `<details class="mail spmore"><summary><span class="subj">Your group</span></summary><div class="body">
       <p>You are a group of ${num(spGroup().length)}. You will meet: ${others.map(o => `<b>${esc(roleName(o))}</b>`).join(", ")}. They have their own information: you only find out what they know by talking to them.</p></div></details>`}
     <details class="mail spmore"><summary><span class="subj">In the exam room</span></summary><div class="body">
-      ${SP.room ? `${SP.room.intro ? `<p>${esc(SP.room.intro)}</p>` : ""}<ol class="steps">${SP.room.steps.map(s => `<li>${s}</li>`).join("")}</ol>` : `<ol class="steps">
+      ${SP.room ? `${SP.room.intro ? `<p>${esc(SP.room.intro)}</p>` : ""}<ol class="steps">${SP.room.steps.map(s => `<li>${s}</li>`).join("")}</ol>` : S.room_steps ? `<p>Time: ${esc(S.room_times)}, reading included.</p><ol class="steps">
+        ${S.room_steps[r.characters.some(c => c.offers.length) ? "offers" : "none"].map(s => `<li>${s}</li>`).join("")}
+      </ol>${S.examiner_q ? `<p>${S.examiner_q}</p>` : ""}` : `<ol class="steps">
         <li><b>Your opening</b> (about one minute each): who you represent, what they want and the most important thing you've found out.</li>
         <li><b>The negotiation</b>: agree on the deal sheet together. Something new may come up while you talk.</li>
-        ${S.roundup && !SPEAK_SOLO ? `<li>${S.roundup}</li>` : `<li><b>Questions from the examiner</b> about the deal you made.</li>`}
+        ${S.examiner_q && !SPEAK_SOLO ? `<li>${S.examiner_q}</li>` : `<li><b>Questions from the examiner</b> about the deal you made.</li>`}
       </ol>`}
       <p class="small muted">Use your own words: pass on what you read, don't read it out. You can bring short notes (key words and numbers), not full sentences.</p></div></details>
     ${S.speaking_rubric ? `<details class="mail spmore"><summary><span class="subj">What the ${SPEAK_SOLO ? "examiners listen" : "examiner listens"} for</span></summary><div class="body"><ul>${S.speaking_rubric.map(c => `<li><b>${esc(c.name)}</b>: ${esc(c.aim)}</li>`).join("")}</ul></div></details>` : ""}`;
@@ -1594,10 +1607,10 @@ function tabSpeakEmails(){
   const r = role();
   $("#main").innerHTML = `
     ${colourCodeHTML()}
-    <p>Read your emails. Only you have this information. <b>Tap sentences</b> to highlight them.${r.characters.some(c => c.offers.length) ? ` Some of your contacts can tell you <b>one more thing</b>: you choose what, and you can't change your choice afterwards. Think about what your client needs for the deal sheet.` : ""}</p>
-    ${r.characters.map(c => c.offers.length ? mailHTML(c) : examMailHTML(c)).join("")}
+    <p>Read your emails. Only you have this information. <b>Tap sentences</b> to highlight them.${r.characters.some(c => c.offers.length) ? ` ${S.room_steps ? " Some of your contacts can tell you <b>one more thing</b>. In the exam you choose one option from each after the first round of discussion, when the examiner says, and the examiner gives you that slip. You can't change your choice." : " Some of your contacts can tell you <b>one more thing</b>: you choose what, and you can't change your choice afterwards. Think about what your client needs for the deal sheet."}` : ""}</p>
+    ${r.characters.map(c => !c.offers.length ? examMailHTML(c) : S.room_steps ? slipMailHTML(c) : mailHTML(c)).join("")}
     <section class="nb"><h2 id="nbhead" tabindex="-1">${NB_TITLE}<span id="nbcount"></span></h2><p id="nblive" class="small muted" aria-live="polite"></p><div data-nb="inbox"></div></section>`;
-  r.characters.filter(c => c.offers.length).forEach(wireMail);   // the sims' "one more thing" (good, better, best)
+  if (!S.room_steps) r.characters.filter(c => c.offers.length).forEach(wireMail);   // the sims' "one more thing" (good, better, best)
   refreshNotebook();
 }
 const PLAYS = () => TEACH ? 99 : (SP.listening.plays || 2);
@@ -1669,15 +1682,15 @@ function tabDeal(){
     ${roundupNotesHTML()}`;
   wireRoundupNotes();
 }
-// Round-up notes (19 Nov 2026): one box per argument move, kept in this tab only, never handed in. The examiner asks
-// about them at the end ("So what is your final position?", "What is the best reason for this?"…).
+// Notes for the examiner's questions (3 Dec 2026; one box per argument move for the round-up until then): kept in this
+// tab only, never handed in. The examiner asks about them at the end.
 function roundupNotesHTML(){
-  const R = S.roundup_notes;
+  const R = S.q_notes;
   if (!R || SPEAK_SOLO) return "";
   const n = st.rnotes || {};
-  return `<section class="note"><h3 style="margin-top:0">Your round-up notes</h3><p class="small">${esc(R.intro)}</p>
-    ${R.items.map(it => `<label style="display:block;margin:8px 0"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${esc(it.colour)};margin-right:6px"></span><b>${esc(it.name)}</b>: <span class="small">${esc(it.prompt)}</span>
-      <textarea data-rn="${esc(it.move)}" rows="2" maxlength="300" style="width:100%;box-sizing:border-box">${esc(n[it.move] || "")}</textarea></label>`).join("")}</section>`;
+  return `<section class="note"><h3 style="margin-top:0">Notes for the examiner's questions</h3><p class="small">${esc(R.intro)}</p>
+    ${R.items.map(it => `<label style="display:block;margin:8px 0"><span class="small">${esc(it.prompt)}</span>
+      <textarea data-rn="${esc(it.id)}" rows="2" maxlength="300" style="width:100%;box-sizing:border-box">${esc(n[it.id] || "")}</textarea></label>`).join("")}</section>`;
 }
 function wireRoundupNotes(){
   document.querySelectorAll("textarea[data-rn]").forEach(t => t.addEventListener("input", () => {
@@ -1912,12 +1925,14 @@ function tabDecisions(){
   }
   $("#main").innerHTML = `
     ${EXAM && readingParts("decisions").length ? `<div class="examq"><p class="qcount" id="qcount" aria-live="polite">${qCount("reading")} (all reading)</p>${readingParts("decisions").map(qPartHTML).join("")}</div>` : ""}
-    <p>${EXAM ? `Make the ${num(S.decisions.length)} decisions <b>on your own</b>, using what you read and heard. Your choices aren't marked here: what counts is how you explain them in your ${esc(S.writing.label)}.`
+    <p>${CHOOSE1 ? `Choose <b>ONE</b> of the ${num(S.decisions.length)} decisions to write about, and tick A or B for it, <b>on your own</b>, using what you read and heard. Leave the other one blank: only the decision you choose is marked, and either is an equally good choice. Ticking the other decision moves your choice to it. Your choice isn't marked here: what counts is how you explain it in your ${esc(S.writing.label)}.`
+         : EXAM ? `Make the ${num(S.decisions.length)} decisions <b>on your own</b>, using what you read and heard. Your choices aren't marked here: what counts is how you explain them in your ${esc(S.writing.label)}.`
                : SOLO ? `Make the ${num(S.decisions.length)} decisions and enter your answers here. For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.` : `Agree the ${num(S.decisions.length)} decisions <b>${pair() ? "together" : "as a group"}</b>, then ${pair() ? "both of you enter" : "everyone enters"} the same answers here. For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`} Your highlights are beside the decisions.</p>
     <div class="writegrid"><div>
     ${S.decisions.map(d => `
       <div class="dec"><h3>${esc(d.title)}</h3>
         ${["A","B"].map(o => `<label class="opt"><input type="radio" name="dec_${d.id}" value="${o}" ${st.decisions[d.id]===o?"checked":""}><span><b>${o}.</b> ${esc(d[o])}</span></label>`).join("")}
+        ${CHOOSE1 && st.decisions[d.id] ? `<p class="small"><b>You're writing about this decision.</b> <button type="button" class="linkish" data-clear="${d.id}">Clear</button></p>` : ""}
         ${EXAM ? "" : `<label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
         <textarea id="hw_${d.id}" data-hw="${d.id}">${esc(st.however[d.id]||"")}</textarea>`}
       </div>`).join("")}
@@ -1926,7 +1941,11 @@ function tabDecisions(){
     </div>${NB_PANEL()}</div>`;
   wirePanel();
   if (EXAM) wireQuestions("reading");
-  $("#main").onchange = e => { if (e.target.name && e.target.name.startsWith("dec_")) { st.decisions[e.target.name.slice(4)] = e.target.value; save(); render(); } };
+  $("#main").onchange = e => { if (e.target.name && e.target.name.startsWith("dec_")) {
+    const id = e.target.name.slice(4);
+    if (CHOOSE1) S.decisions.forEach(d => { if (d.id !== id) delete st.decisions[d.id]; });   // one decision only
+    st.decisions[id] = e.target.value; save(); render(); } };
+  if (CHOOSE1) $("#main").onclick = e => { const id = e.target.dataset && e.target.dataset.clear; if (id) { delete st.decisions[id]; save(); render(); } };
   $("#main").oninput = e => { if (e.target.dataset.hw) { st.however[e.target.dataset.hw] = e.target.value; save(); } };
 }
 
@@ -1982,6 +2001,9 @@ function tabSubmit(){
       : `<p class="small muted">Graded as a whole, with one grade. The examiner looks for the argument moves: a clear position, reasons, evidence from the sources, the other side and your answer to it, and a conclusion. The word count isn't marked. Any choice you state and justify reasonably gets credit.</p>`) : ""}
     ${W.exam_practice ? `<p class="small muted">Exam practice: this is the written exam's task. Your feedback shows your text rewritten, with what to add marked in colour, a few tips and one provisional grade.</p>` : ""}
     ${W.question ? `<p><b>${esc(W.question)}</b></p>` : ""}
+    ${CHOOSE1 ? (() => { const d = S.decisions.find(x => st.decisions[x.id]);
+      return d ? `<p class="sectask">You're writing about <b>${esc(d.title)}</b> (you chose ${esc(st.decisions[d.id])}). Only this decision is marked: don't argue the other one (a sentence on how your choice affects it is fine). To change, go back to Decisions.</p>`
+               : `<p class="sectask">First choose <b>ONE</b> of the ${num(S.decisions.length)} decisions on the Decisions tab: your ${esc(W.label)} is about that one only.</p>`; })() : ""}
     ${W.section ? `<p class="sectask">${wordGuide(W)} ${sectionTaskHTML(W.section)}</p><p class="small muted">Your own inbox has what you need for a good section. For a better one, listen to your ${pair() ? "partner" : "team"}: a fact or an objection from ${pair() ? "your partner's" : "a teammate's"} contacts, or a link to what the ${pair() ? "two of you" : "team"} decided elsewhere, takes it higher.</p>`
       : `<p>${wordGuide(W)} Your ${esc(W.label)} should:</p>
     <ul>${W.instructions.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`}
@@ -2243,8 +2265,9 @@ function makeSubmission(){
     if (left.length) missing.push("Not answered yet: " + left.map(([sec, n]) => `${n} ${sec} question${n > 1 ? "s" : ""}`).join(" and ") + ". You can still hand in, but unanswered questions get no marks.");
   }
   if (openChars.length) missing.push(`You haven't chosen what to ask ${openChars.map(c => c.name).join(", ")} yet (Inbox).`);
-  const openDec = B ? (budgetOK() ? [] : ["budget"]) : S.decisions.filter(d => !st.decisions[d.id]);
+  const openDec = B ? (budgetOK() ? [] : ["budget"]) : CHOOSE1 ? (S.decisions.some(d => st.decisions[d.id]) ? [] : ["one"]) : S.decisions.filter(d => !st.decisions[d.id]);
   if (openDec.length) missing.push(B ? `Your group's budget isn't within ${money(B.tolerance)} of ${money(B.target)} yet (Budget).`
+                                      : CHOOSE1 ? "Choose ONE decision and tick A or B for it (Decisions): it's the decision you write about."
                                       : `${EXAM || SOLO ? "Your" : "Your group's"} answer is missing for ${openDec.map(d => d.title.split(" — ")[0]).join(", ")} (Decisions).`);
   if (words(st.memo) < 50) missing.push("Your text is very short — write your " + W.label + " first.");
   $("#issues").innerHTML = missing.map(m => `<p>${esc(m)}</p>`).join("");
@@ -2253,7 +2276,7 @@ function makeSubmission(){
   const ai = NO_CONSENT || st.consent ? "yes" : "no";
   const choices = r.characters.map(c => `${c.id}=${(AE2 ? (PRACTICE ? c.offers.map(o => o.id).join("") : (st.opened || {})[c.id]) : st.choices[c.id]) || "-"}`).join(", ");   // ae2: the drawers opened, e.g. "ac"
   const decisions = B ? B.items.map(it => `${it.id}=${budgetVal(it.id)}`).join(", ")
-                      : S.decisions.map(d => `${d.id}=${st.decisions[d.id]}`).join(", ");
+                      : S.decisions.map(d => `${d.id}=${st.decisions[d.id] || "-"}`).join(", ");
   const memoText = st.memo.trim();
   // exam: every choice item in order ("-" = no answer), and the typed answers as one line of JSON
   const answers = EXAM ? [...qItems("reading"), ...qItems("listening")].filter(it => !isShort(it))
