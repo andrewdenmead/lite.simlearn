@@ -316,6 +316,12 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:.85rem;col
 .nb-card.mine .s{cursor:default;white-space:pre-wrap}
 .nb-card .hlnote{font-size:.9rem;margin:6px 0 0;padding:4px 8px;background:#f5f5f0;border-radius:6px;white-space:pre-wrap}
 .nb-card .acts{display:inline-flex;gap:10px;margin-left:auto}
+.nb-card .pin{border:1px solid var(--line);background:#fff;border-radius:6px;padding:1px 7px;font-size:.8rem;cursor:pointer;color:var(--ink-2)}
+.nb-card .pin[aria-pressed="true"]{border-color:var(--pine);color:var(--pine);font-weight:600}
+.nb-card.pinned{box-shadow:0 0 0 2px var(--pine) inset}
+.nb-hint{font-size:.85rem;color:var(--ink-2);margin:6px 0}
+.nb-card .src > .pin{margin-left:auto}
+.nb-card .src > .pin + .citebtn{margin-left:0}
 .writegrid{display:block}
 .nbpanel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:2px 12px;margin:12px 0}
 .nbpanel>summary{cursor:pointer;padding:8px 0;font-weight:600}
@@ -493,11 +499,12 @@ const SOLO = !!S.solo;   // one researcher on their own (e.g. coursework): one r
 const TAGS = !S.budget && (S.decisions || []).length > 0;   // highlights can be tagged with the decisions they matter for
 
 /* ---------- state (kept only in this browser tab, so a reload doesn't lose work) ---------- */
-const fresh = () => ({mode:"3", role:null, tab:"context", choices:{}, firstLook:{}, mcq:{}, decisions:{}, however:{}, memo:"", consent:false, notes:[], hlNotes:{}, hl:{}, hlLabels:{}, hlGroup:"colour", rq:{}, budget:{}, rationale:"", ack:false, group:null, pick:null, plays:{}, opened:{}, drawOpen:{}, tags:{}, nbf:{}, ans:{}});
+const fresh = () => ({mode:"3", role:null, tab:"context", choices:{}, firstLook:{}, mcq:{}, decisions:{}, however:{}, memo:"", consent:false, notes:[], hlNotes:{}, pins:{}, hl:{}, hlLabels:{}, hlGroup:"colour", rq:{}, budget:{}, rationale:"", ack:false, group:null, pick:null, plays:{}, opened:{}, drawOpen:{}, tags:{}, nbf:{}, ans:{}});
 let st = fresh();
 try { const raw = sessionStorage.getItem(STORE); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch(e) {}
 if (!Array.isArray(st.notes)) st.notes = [];   // (older tabs kept notes:"")
 if (!st.hlNotes || typeof st.hlNotes !== "object" || Array.isArray(st.hlNotes)) st.hlNotes = {};
+if (!st.pins || typeof st.pins !== "object" || Array.isArray(st.pins)) st.pins = {};   // pinned highlights and notes (15 Dec 2026)
 if (!st.rnotes || typeof st.rnotes !== "object" || Array.isArray(st.rnotes)) st.rnotes = {};   // round-up notes (speaking)
 if (location.hash === "#handover" && !st.handover) {   // opened to take a hand-over: start empty, whatever was copied in
   let reload = false; try { reload = performance.getEntriesByType("navigation")[0].type === "reload"; } catch(e) {}
@@ -510,7 +517,7 @@ function save(){ try { sessionStorage.setItem(STORE, JSON.stringify(st)); } catc
    sim in a new tab (link in the footer, or #handover) and loads it there. Nothing goes through a server. */
 // Never the student's own writing: not memo, however (objections) or rationale (budget reasoning), and not consent.
 const HANDOVER_KEYS = ["mode","role","choices","firstLook","mcq","rq","decisions","hl","hlLabels","hlGroup",
-                       "budget","opened","drawOpen","tags","nbf","nbClosed"];
+                       "budget","opened","drawOpen","tags","nbf","nbClosed","pins"];
 const HANDOVER_OPEN = location.hash === "#handover";
 const HANDOVER_MAX = 1000000;   // bytes; a real file is a few KB
 function cleanVal(v, d){   // only plain data from a file someone else made: strings, numbers, true/false, small objects
@@ -567,6 +574,7 @@ function handoverShape(s){
   out.hl = map(s.hl, v => str(v) && Object.prototype.hasOwnProperty.call(HLC, v));
   out.hlLabels = map(s.hlLabels, (v, k) => str(v) && Object.prototype.hasOwnProperty.call(HLC, k));
   out.nbf = map(s.nbf, str);
+  out.pins = map(s.pins, v => v === true);
   out.opened = map(s.opened, str);
   out.drawOpen = map(s.drawOpen, v => typeof v === "boolean");
   out.budget = map(s.budget, v => typeof v === "number" || (str(v) && /^\d{0,7}$/.test(v)));
@@ -949,7 +957,7 @@ function closePalette(refocus){
 }
 function setHighlight(k, col){
   st.hl = st.hl || {};
-  if (col) st.hl[k] = col; else { delete st.hl[k]; if (st.tags) delete st.tags[k]; if (st.hlNotes) delete st.hlNotes[k]; if (nbEdit && nbEdit.kind === "hl" && nbEdit.k === k) nbEdit = null; }
+  if (col) st.hl[k] = col; else { delete st.hl[k]; if (st.tags) delete st.tags[k]; if (st.hlNotes) delete st.hlNotes[k]; if (st.pins) delete st.pins[k]; if (nbEdit && nbEdit.kind === "hl" && nbEdit.k === k) nbEdit = null; }
   save();
   document.querySelectorAll(`.hs[data-k="${CSS.escape(k)}"]`).forEach(sp => {
     sp.classList.toggle("on", !!col); sp.style.background = col ? HLC[col] : "";
@@ -1011,28 +1019,36 @@ function notebookHTML(inSubmit, box){
       ${shown.length < items.length ? `<span>${shown.length} of ${items.length}</span>` : ""}</div>`;
   }
   if (!items.length) return tools + composer + `<p class="nb-empty">Tap any sentence in ${EXAM ? (EX.article ? "the Situation, the Article or the Emails" : "the Situation or the Reading tab") : `the Context or ${AE2 ? "Research" : "Inbox"}`} to highlight it. Your highlights collect here${inSubmit ? "" : " and next to your writing"}.${NOTES ? " You can also add notes of your own." : ""}</p>`;
-  const groups = [];
-  if (byColour) HL.forEach(([key, name, c]) => { const g = shown.filter(x => x.col === key); if (g.length) groups.push({head:`<i style="background:${c}"></i>${esc(hlLabel(key) || name)}`, g}); });
-  else { const seen = []; shown.forEach(x => { if (!seen.includes(x.src.name)) seen.push(x.src.name); }); seen.forEach(nm => groups.push({head:esc(nm), g:shown.filter(x => x.src.name === nm)})); }
+  // Pins (15 Dec 2026, a student's idea): like pinning on a website. Showing everything, the pinned items come first
+  // in their own group, in the order of the moves; with a filter on, pinned items come first in each group.
+  const pinned = x => !!(st.pins || {})[x.k], amRank = col => HL.findIndex(([k]) => k === col);
+  const groups = [], topPins = !((st.nbf || {}).one) && shown.some(pinned);
+  if (topPins) groups.push({head:`<span aria-hidden="true">📌</span>Pinned`, g:shown.filter(pinned).sort((a, b) => amRank(a.col) - amRank(b.col) || a.n - b.n)});
+  const rest = topPins ? shown.filter(x => !pinned(x)) : shown;
+  const pinFirst = g => topPins ? g : g.filter(pinned).concat(g.filter(x => !pinned(x)));
+  if (byColour) HL.forEach(([key, name, c]) => { const g = rest.filter(x => x.col === key); if (g.length) groups.push({head:`<i style="background:${c}"></i>${esc(hlLabel(key) || name)}`, g:pinFirst(g)}); });
+  else { const seen = []; rest.forEach(x => { if (!seen.includes(x.src.name)) seen.push(x.src.name); }); seen.forEach(nm => groups.push({head:esc(nm), g:pinFirst(rest.filter(x => x.src.name === nm))})); }
+  const pinBtn = x => `<button type="button" class="pin" data-pin="${esc(x.k)}" aria-pressed="${pinned(x)}" title="${pinned(x) ? "Unpin" : "Pin it to the top"}"><span aria-hidden="true">📌</span> ${pinned(x) ? "Pinned" : "Pin"}</button>`;
   const del = (ask, attr, val, label) => nbAsk === ask
     ? `<span>Delete it? <button type="button" class="linkish" ${attr}="${esc(val)}" data-sure="1">Yes</button> · <button type="button" class="linkish" data-noask="1">No</button></span>`
     : `<button type="button" class="linkish" ${attr}="${esc(val)}">${label}</button>`;
   const card = x => {
-    if (x.free) return editing("free", x.id) ? noteEditorHTML(true) : `<div class="nb-card mine" style="border-left-color:${HLC[x.col]}">
+    if (x.free) return editing("free", x.id) ? noteEditorHTML(true) : `<div class="nb-card mine${pinned(x) ? " pinned" : ""}" style="border-left-color:${HLC[x.col]}">
       <p class="s">${esc(x.t)}</p>
-      <div class="src"><span>${esc(hlLabel(x.col) || hlName(x.col))} · My note</span><span class="acts"><button type="button" class="linkish" data-noteedit="${esc(x.id)}">Edit</button>${del("n:" + x.id, "data-notedel", x.id, "Delete")}</span></div></div>`;
+      <div class="src"><span>${esc(hlLabel(x.col) || hlName(x.col))} · My note</span><span class="acts">${pinBtn(x)}<button type="button" class="linkish" data-noteedit="${esc(x.id)}">Edit</button>${del("n:" + x.id, "data-notedel", x.id, "Delete")}</span></div></div>`;
     const mine = NOTES ? ((st.hlNotes || {})[x.k] || "") : "";
     const noteBit = !NOTES ? "" : editing("hl", x.k) ? noteEditorHTML(false)
       : mine ? `<p class="hlnote">${esc(mine)}</p><div class="src"><span class="acts"><button type="button" class="linkish" data-hlnote="${esc(x.k)}">Edit note</button>${del("h:" + x.k, "data-hlnotedel", x.k, "Delete note")}</span></div>`
       : `<div class="src"><button type="button" class="linkish" data-hlnote="${esc(x.k)}">Add a note</button></div>`;
     const cite = inSubmit && S.course === "AE" && x.src.citation ? citeOf(x.src.citation) : "";
-    return `<div class="nb-card" style="border-left-color:${HLC[x.col]}">
+    return `<div class="nb-card${pinned(x) ? " pinned" : ""}" style="border-left-color:${HLC[x.col]}">
       <p class="s" role="button" tabindex="0" data-jump="${esc(x.k)}" title="Show this sentence where it came from">${esc(x.t)}</p>
       <div class="src"><span>${esc(hlLabel(x.col) || hlName(x.col))}${TAGS ? tagChips(x.k) : ""} · ${esc(x.src.name)}${x.src.title ? ", " + esc(x.src.title) : ""}${x.src.option ? ` (“${esc(x.src.option)}”)` : ""}</span>
-        ${cite ? `<button type="button" class="citebtn" data-cite="${esc(cite)}" aria-label="Insert ${esc(cite)} into your text">Cite ${esc(cite)}</button>` : ""}</div>
+        ${pinBtn(x)}${cite ? `<button type="button" class="citebtn" data-cite="${esc(cite)}" aria-label="Insert ${esc(cite)} into your text">Cite ${esc(cite)}</button>` : ""}</div>
       ${S.course === "AE" && x.src.citation ? `<div class="src">${esc(x.src.citation)}</div>` : ""}${noteBit}</div>`;
   };
-  return tools + composer + filt + (shown.length ? "" : `<p class="nb-empty">Nothing matches this filter.</p>`)
+  const hint = Object.keys(st.pins || {}).length ? "" : `<p class="nb-hint">Pin <span aria-hidden="true">📌</span> the points you'll use most: they move to the top.</p>`;
+  return tools + composer + filt + hint + (shown.length ? "" : `<p class="nb-empty">Nothing matches this filter.</p>`)
     + groups.map(G => `<div class="nb-group">${G.head}</div>` + G.g.map(card).join("")).join("");
 }
 function nbFocus(box, ...sels){ const b = document.querySelector(`[data-nb="${box}"]`), el = b && sels.map(x => b.querySelector(x)).find(Boolean); if (el) { el.focus(); if (el.tagName === "TEXTAREA") el.setSelectionRange(el.value.length, el.value.length); } }
@@ -1063,7 +1079,7 @@ function noteClick(e, boxEl){
   if (d.notedel || d.hlnotedel) {
     const ask = d.notedel ? "n:" + d.notedel : "h:" + d.hlnotedel;
     if (!d.sure) { nbAsk = ask; refreshNotebook(); nbFocus(box, "[data-sure]"); return true; }
-    if (d.notedel) st.notes = (st.notes || []).filter(x => x.id !== d.notedel); else if (st.hlNotes) delete st.hlNotes[d.hlnotedel];
+    if (d.notedel) { st.notes = (st.notes || []).filter(x => x.id !== d.notedel); if (st.pins) delete st.pins["note:" + d.notedel]; } else if (st.hlNotes) delete st.hlNotes[d.hlnotedel];
     nbAsk = null; save(); refreshNotebook(); nbFocus(box, d.hlnotedel ? `[data-hlnote="${CSS.escape(d.hlnotedel)}"]` : ".addnote", ".addnote"); nbSay("Note deleted."); return true;
   }
   return false;
@@ -1117,6 +1133,10 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-grp]");
   if (g) { const box0 = g.closest("[data-nb]"), grp = g.dataset.grp; st.hlGroup = grp; save(); refreshNotebook();
            const again = box0 && box0.querySelector(`[data-grp="${grp}"]`); if (again) again.focus(); return; }
+  const pn = e.target.closest("[data-pin]");
+  if (pn) { const k = pn.dataset.pin, box0 = pn.closest("[data-nb]"); st.pins = st.pins || {};
+            if (st.pins[k]) delete st.pins[k]; else st.pins[k] = true; save(); refreshNotebook();
+            if (box0) nbFocus(box0.dataset.nb, `[data-pin="${CSS.escape(k)}"]`); nbSay(st.pins[k] ? "Pinned to the top." : "Unpinned."); return; }
   const j = e.target.closest("[data-jump]"); if (j) { jumpTo(j.dataset.jump); return; }
   const c = e.target.closest("[data-cite]"); if (c) { insertCite(c.dataset.cite); return; }
   const box = e.target.closest("[data-nb]");
@@ -1125,7 +1145,7 @@ document.addEventListener("click", e => {
   const head = () => { const h = document.getElementById("nbhead"); if (h) h.focus(); };
   if (e.target.closest("[data-clearno]")) { refreshNotebook(); head(); return; }
   if (e.target.closest("[data-clearyes]")) {
-    st.hl = {}; st.hlNotes = {}; if (nbEdit && nbEdit.kind === "hl") nbEdit = null; save();
+    st.hl = {}; st.hlNotes = {}; st.pins = Object.fromEntries(Object.entries(st.pins || {}).filter(([k]) => k.startsWith("note:"))); if (nbEdit && nbEdit.kind === "hl") nbEdit = null; save();
     document.querySelectorAll(".hs.on").forEach(sp => { sp.classList.remove("on"); sp.style.background = ""; sp.removeAttribute("aria-describedby"); });
     refreshNotebook(); head();
     const live = document.getElementById("nblive"); if (live) { live.textContent = ""; setTimeout(() => { live.textContent = "All highlights cleared."; }, 50); }
