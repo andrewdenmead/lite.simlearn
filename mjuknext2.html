@@ -2121,7 +2121,7 @@ function tabSubmit(){
     ${(() => { const d = W.section && W.section.decision, c = d && st.decisions[d], x = W.reader_leans && c && (W.reader_leans[d] || {})[c];
       return x ? `<p style="padding:10px 14px;border-left:4px solid var(--pine);background:#fff;border-radius:6px"><b>Your reader:</b> ${esc(x)}</p>`
                : (W.reader_leans ? `<p class="small muted">Once your team has entered its decisions, you'll see here what your reader thinks at the moment.</p>` : ""); })()}
-    ${PICKS && W.section ? `<p class="small" style="margin:10px 0 0"><b>What you picked on the Decisions tab:</b></p>${picksHTML(true)}` : ""}
+    ${PICKS && W.section ? `<details class="small" style="margin:10px 0 0"><summary style="cursor:pointer"><b>What you picked on the Decisions tab</b></summary>${picksHTML(true)}</details>` : ""}
     ${W.genre ? genreHTML(W) : ""}
     ${S.rubric ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${esc(W.label)}</summary>
       <p class="small">The eight argument moves. Your feedback and your exam grade come from which ones you make, and how well. ${W.section ? (pair() ? "In your section: your own inbox is good, your partner's information is better, the best the two of you had is best." : "In your section: your own inbox is good, your team's information is better, the best your team had is best.") : "Your own reasoning is good, a source from the texts is better, the best source in the texts is best."}</p>
