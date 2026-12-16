@@ -1987,7 +1987,7 @@ function picksHTML(readOnly){
     ${PICK_SLOTS.map(([slot, label]) => { const v = pickValue(slot), open = !readOnly && pickOpen === slot;
       return `<div style="margin:4px 0 10px"><b>${label}</b>
         ${v ? `<div style="margin:4px 0;padding:6px 10px;border-left:4px solid var(--pine)">${esc(v.t)}${v.src ? ` <span class="muted">(${esc(v.src)})</span>` : ""}</div>` : (readOnly ? `<div class="muted">Not chosen yet (Decisions tab).</div>` : "")}
-        ${readOnly ? "" : `<div style="margin-top:4px"><button type="button" class="linkish" data-pickopen="${slot}">${open ? "Close" : v ? "Change" : "Choose from your highlights"}</button>${v ? ` · <button type="button" class="linkish" data-pickclear="${slot}">Clear</button>` : ""}</div>`}
+        ${readOnly ? "" : `<div style="margin-top:4px"><button type="button" class="linkish" data-pickopen="${slot}">${open ? "Close" : v ? "Change" : "Choose from your highlights"}</button>${v ? ` · <button type="button" class="linkish" data-pickclear="${slot}">Clear</button>` : ""}${v && v.k ? ` · <button type="button" class="linkish" data-pickpin="${slot}" aria-pressed="${!!(st.pins || {})[v.k]}"><span aria-hidden="true">📌</span> ${(st.pins || {})[v.k] ? "Pinned (unpin)" : "Pin this"}</button>` : ""}</div>`}
         ${!open ? "" : items.length
           ? `<div style="margin-top:6px;display:grid;gap:6px">${items.map(x => `<button type="button" data-pick="${slot}" data-k="${esc(x.k)}" style="text-align:left;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;cursor:pointer;font:inherit">${esc(x.t)}${x.src ? ` <span class="muted">(${esc(x.src)})</span>` : ""}</button>`).join("")}</div>`
           : `<p class="muted" style="margin:6px 0">You haven't highlighted anything yet. Go to your <button type="button" class="linkish" data-goinbox="1">Inbox</button> and tap a sentence.</p>`}
@@ -2042,12 +2042,13 @@ function tabDecisions(){
     if (CHOOSE1) S.decisions.forEach(d => { if (d.id !== id) delete st.decisions[d.id]; });   // one decision only
     st.decisions[id] = e.target.value; save(); renderStill(); } };
   $("#main").onclick = e => {
-    const q = e.target.closest && e.target.closest("[data-pickopen],[data-pickclear],[data-pick],[data-goinbox]");
+    const q = e.target.closest && e.target.closest("[data-pickopen],[data-pickclear],[data-pickpin],[data-pick],[data-goinbox]");
     if (q && PICKS) {
       st.picks = st.picks || {};
       if (q.dataset.goinbox) { st.tab = "inbox"; save(); render(); return; }
       if (q.dataset.pickopen) pickOpen = pickOpen === q.dataset.pickopen ? null : q.dataset.pickopen;
       else if (q.dataset.pickclear) delete st.picks[q.dataset.pickclear];
+      else if (q.dataset.pickpin) { const k = (st.picks[q.dataset.pickpin] || {}).k; st.pins = st.pins || {}; if (k) { if (st.pins[k]) delete st.pins[k]; else st.pins[k] = true; } }   // the same pins as in "Your highlights"
       else { st.picks[q.dataset.pick] = {k:q.dataset.k}; pickOpen = null; }
       save(); renderStill(); return;
     }
