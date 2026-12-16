@@ -1969,6 +1969,8 @@ function wirePanel(){ $("#nbpanel").ontoggle = e => { st.nbClosed = !e.target.op
 // file, no?"), so each slot also takes a short typed note of what a teammate said. Not handed in.
 const PICKS = !!S.picks, PICK_SLOTS = [["for", "The strongest reasoning or data that supports your choice"], ["against", "The strongest reasoning or data against your choice"]];
 let pickOpen = null;
+// redraw without the page jumping (Andrew, 16 Dec 2026: "it kind of jumps - can it stay still?")
+function renderStill(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 function pickItems(){
   const reg = hlRegistry();
   return Object.keys(reg).filter(k => (st.hl || {})[k]).map(k => ({k, t:reg[k].t, src:(reg[k].src && reg[k].src.name) || ""}))
@@ -2034,11 +2036,11 @@ function tabDecisions(){
     </div>${NB_PANEL()}</div>`;
   wirePanel();
   if (EXAM) wireQuestions("reading");
-  $("#main").onchange = e => { if (e.target.dataset && e.target.dataset.pickown) { pickOpen = null; render(); return; }
+  $("#main").onchange = e => { if (e.target.dataset && e.target.dataset.pickown) { pickOpen = null; renderStill(); return; }
     if (e.target.name && e.target.name.startsWith("dec_")) {
     const id = e.target.name.slice(4);
     if (CHOOSE1) S.decisions.forEach(d => { if (d.id !== id) delete st.decisions[d.id]; });   // one decision only
-    st.decisions[id] = e.target.value; save(); render(); } };
+    st.decisions[id] = e.target.value; save(); renderStill(); } };
   $("#main").onclick = e => {
     const q = e.target.closest && e.target.closest("[data-pickopen],[data-pickclear],[data-pick],[data-goinbox]");
     if (q && PICKS) {
@@ -2047,7 +2049,7 @@ function tabDecisions(){
       if (q.dataset.pickopen) pickOpen = pickOpen === q.dataset.pickopen ? null : q.dataset.pickopen;
       else if (q.dataset.pickclear) delete st.picks[q.dataset.pickclear];
       else { st.picks[q.dataset.pick] = {k:q.dataset.k}; pickOpen = null; }
-      save(); render(); return;
+      save(); renderStill(); return;
     }
     const id = CHOOSE1 && e.target.dataset && e.target.dataset.clear; if (id) { delete st.decisions[id]; save(); render(); } };
   $("#main").oninput = e => {
