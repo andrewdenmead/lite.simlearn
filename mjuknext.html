@@ -1966,6 +1966,33 @@ function wirePanel(){ $("#nbpanel").ontoggle = e => { st.nbClosed = !e.target.op
 // A confidence tap per decision instead of the objection box (Andrew, 16 Dec 2026: the box is "writing for the sake of
 // writing"); only on a cartridge with "confidence": true (the mjuknext test page first). Not handed in.
 const CONF = !!S.confidence, CONF_LEVELS = ["We're split", "Fairly sure", "Certain"];
+// "Tap a highlight" instead of the objection box (shown to Andrew on mjuknext2, 16 Dec 2026; "picks": true): on the
+// student's own decision, two slots filled from their highlights and notes, or a few typed words when they have none.
+const PICKS = !!S.picks, PICK_SLOTS = [["against", "The strongest point against your choice"], ["answer", "What answers it"]];
+let pickOpen = null;
+function pickItems(){
+  const reg = hlRegistry();
+  return Object.keys(reg).filter(k => (st.hl || {})[k]).map(k => ({k, t:reg[k].t, src:(reg[k].src && reg[k].src.name) || ""}))
+    .concat(noteItems().map(x => ({k:x.k, t:x.t, src:"My note"})));
+}
+function pickValue(slot){
+  const v = (st.picks || {})[slot]; if (!v) return null;
+  if (v.own) return {t:v.own, src:"My words"};
+  return pickItems().find(x => x.k === v.k) || null;   // a highlight that was removed since: the slot is empty again
+}
+function picksHTML(readOnly){
+  const items = pickItems();
+  return `<div class="small" style="margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff">
+    ${PICK_SLOTS.map(([slot, label]) => { const v = pickValue(slot), open = !readOnly && pickOpen === slot;
+      return `<div style="margin:4px 0 10px"><b>${label}</b>
+        ${v ? `<div style="margin:4px 0;padding:6px 10px;border-left:4px solid var(--pine)">${esc(v.t)}${v.src ? ` <span class="muted">(${esc(v.src)})</span>` : ""}</div>` : (readOnly ? `<div class="muted">Not chosen yet (Decisions tab).</div>` : "")}
+        ${readOnly ? "" : `<div style="margin-top:4px"><button type="button" class="linkish" data-pickopen="${slot}">${open ? "Close" : v ? "Change" : "Choose from your highlights"}</button>${v ? ` · <button type="button" class="linkish" data-pickclear="${slot}">Clear</button>` : ""}</div>`}
+        ${!open ? "" : items.length
+          ? `<div style="margin-top:6px;display:grid;gap:6px">${items.map(x => `<button type="button" data-pick="${slot}" data-k="${esc(x.k)}" style="text-align:left;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;cursor:pointer;font:inherit">${esc(x.t)}${x.src ? ` <span class="muted">(${esc(x.src)})</span>` : ""}</button>`).join("")}</div>`
+          : `<p class="muted" style="margin:6px 0">You haven't highlighted anything yet. Go to your <button type="button" class="linkish" data-goinbox="1">Inbox</button> and tap a sentence, or say it in a few words here:</p>`}
+        ${!open ? "" : `<p style="margin:6px 0 0"><input type="text" data-pickown="${slot}" maxlength="140" placeholder="${items.length ? "…or say it in a few words" : "In a few words"}" value="${esc(((st.picks || {})[slot] || {}).own || "")}" style="width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></p>`}
+      </div>`; }).join("")}</div>`;
+}
 const OBJECTION = AE2 ? "The strongest argument against your choice, and your answer to it" : "The biggest risk or strongest objection, and your answer to it";
 function tabDecisions(){
   if (B) return tabBudget();
@@ -1993,13 +2020,14 @@ function tabDecisions(){
     ${EXAM && readingParts("decisions").length ? `<div class="examq"><p class="qcount" id="qcount" aria-live="polite">${qCount("reading")} (all reading)</p>${readingParts("decisions").map(qPartHTML).join("")}</div>` : ""}
     <p>${CHOOSE1 ? `Choose <b>ONE</b> of the ${num(S.decisions.length)} decisions to write about, and tick A or B for it, <b>on your own</b>, using what you read and heard. Leave the other one blank: only the decision you choose is marked, and either is an equally good choice. Ticking the other decision moves your choice to it. Your choice isn't marked here: what counts is how you explain it in your ${esc(S.writing.label)}.`
          : EXAM ? `Make the ${num(S.decisions.length)} decisions <b>on your own</b>, using what you read and heard. Your choices aren't marked here: what counts is how you explain them in your ${esc(S.writing.label)}.`
-               : SOLO ? `Make the ${num(S.decisions.length)} decisions and enter your answers here.${CONF ? ` For each one, tap how sure you are.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`}` : `Agree the ${num(S.decisions.length)} decisions <b>${pair() ? "together" : "as a group"}</b>, then ${pair() ? "both of you enter" : "everyone enters"} the same answers here.${CONF ? ` For each one, tap how sure you are ${pair() ? "together" : "as a group"}.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`}`} Your highlights are beside the decisions.</p>
+               : SOLO ? `Make the ${num(S.decisions.length)} decisions and enter your answers here.${PICKS ? ` On the decision you're writing about, pick the strongest point against your choice and what answers it.` : CONF ? ` For each one, tap how sure you are.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`}` : `Agree the ${num(S.decisions.length)} decisions <b>${pair() ? "together" : "as a group"}</b>, then ${pair() ? "both of you enter" : "everyone enters"} the same answers here.${PICKS ? ` On the decision you're writing about, pick the strongest point against your choice and what answers it.` : CONF ? ` For each one, tap how sure you are ${pair() ? "together" : "as a group"}.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`}`} Your highlights are beside the decisions.</p>
     <div class="writegrid"><div>
     ${S.decisions.map(d => `
       <div class="dec"><h3>${esc(d.title)}</h3>
         ${["A","B"].map(o => `<label class="opt"><input type="radio" name="dec_${d.id}" value="${o}" ${st.decisions[d.id]===o?"checked":""}><span><b>${o}.</b> ${esc(d[o])}</span></label>`).join("")}
         ${CHOOSE1 && st.decisions[d.id] ? `<p class="small"><b>You're writing about this decision.</b> <button type="button" class="linkish" data-clear="${d.id}">Clear</button></p>` : ""}
-        ${EXAM ? "" : CONF ? `<div class="small" role="group" aria-label="How sure are you?" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="muted">How sure are you?</span>${CONF_LEVELS.map(l => `<button type="button" data-conf="${d.id}" data-level="${l}" aria-pressed="${(st.conf || {})[d.id] === l}" style="border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;${(st.conf || {})[d.id] === l ? "background:var(--pine);border-color:var(--pine);color:#fff" : "background:#fff"}">${l}</button>`).join("")}</div>`
+        ${EXAM ? "" : PICKS ? (d.id === ((roleWriting().section || {}).decision) ? `<p class="small" style="margin:8px 0 0"><b>You're writing about this decision.</b> Pick two things for your text:</p>${picksHTML(false)}` : "")
+        : CONF ? `<div class="small" role="group" aria-label="How sure are you?" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><span class="muted">How sure are you?</span>${CONF_LEVELS.map(l => `<button type="button" data-conf="${d.id}" data-level="${l}" aria-pressed="${(st.conf || {})[d.id] === l}" style="border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;font:inherit;${(st.conf || {})[d.id] === l ? "background:var(--pine);border-color:var(--pine);color:#fff" : "background:#fff"}">${l}</button>`).join("")}</div>`
         : `<label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
         <textarea id="hw_${d.id}" data-hw="${d.id}">${esc(st.however[d.id]||"")}</textarea>`}
       </div>`).join("")}
@@ -2008,15 +2036,28 @@ function tabDecisions(){
     </div>${NB_PANEL()}</div>`;
   wirePanel();
   if (EXAM) wireQuestions("reading");
-  $("#main").onchange = e => { if (e.target.name && e.target.name.startsWith("dec_")) {
+  $("#main").onchange = e => { if (e.target.dataset && e.target.dataset.pickown) { pickOpen = null; render(); return; }
+    if (e.target.name && e.target.name.startsWith("dec_")) {
     const id = e.target.name.slice(4);
     if (CHOOSE1) S.decisions.forEach(d => { if (d.id !== id) delete st.decisions[d.id]; });   // one decision only
     st.decisions[id] = e.target.value; save(); render(); } };
   $("#main").onclick = e => {
+    const q = e.target.closest && e.target.closest("[data-pickopen],[data-pickclear],[data-pick],[data-goinbox]");
+    if (q && PICKS) {
+      st.picks = st.picks || {};
+      if (q.dataset.goinbox) { st.tab = "inbox"; save(); render(); return; }
+      if (q.dataset.pickopen) pickOpen = pickOpen === q.dataset.pickopen ? null : q.dataset.pickopen;
+      else if (q.dataset.pickclear) delete st.picks[q.dataset.pickclear];
+      else { st.picks[q.dataset.pick] = {k:q.dataset.k}; pickOpen = null; }
+      save(); render(); return;
+    }
     const b = e.target.closest && e.target.closest("[data-conf]");
     if (b) { st.conf = st.conf || {}; if (st.conf[b.dataset.conf] === b.dataset.level) delete st.conf[b.dataset.conf]; else st.conf[b.dataset.conf] = b.dataset.level; save(); render(); return; }
     const id = CHOOSE1 && e.target.dataset && e.target.dataset.clear; if (id) { delete st.decisions[id]; save(); render(); } };
-  $("#main").oninput = e => { if (e.target.dataset.hw) { st.however[e.target.dataset.hw] = e.target.value; save(); } };
+  $("#main").oninput = e => {
+    if (e.target.dataset.hw) { st.however[e.target.dataset.hw] = e.target.value; save(); }
+    if (e.target.dataset.pickown) { st.picks = st.picks || {}; const v = e.target.value.trim(); if (v) st.picks[e.target.dataset.pickown] = {own:v}; else delete st.picks[e.target.dataset.pickown]; save(); }
+  };
 }
 
 // The writing task's name: "recommendation memo to Jane Doe", or just "literature review" when there is no addressee
@@ -2081,6 +2122,7 @@ function tabSubmit(){
     ${(() => { const d = W.section && W.section.decision, c = d && st.decisions[d], x = W.reader_leans && c && (W.reader_leans[d] || {})[c];
       return x ? `<p style="padding:10px 14px;border-left:4px solid var(--pine);background:#fff;border-radius:6px"><b>Your reader:</b> ${esc(x)}</p>`
                : (W.reader_leans ? `<p class="small muted">Once your team has entered its decisions, you'll see here what your reader thinks at the moment.</p>` : ""); })()}
+    ${PICKS && W.section ? `<p class="small" style="margin:10px 0 0"><b>What you picked on the Decisions tab:</b></p>${picksHTML(true)}` : ""}
     ${W.genre ? genreHTML(W) : ""}
     ${S.rubric ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${esc(W.label)}</summary>
       <p class="small">The eight argument moves. Your feedback and your exam grade come from which ones you make, and how well. ${W.section ? (pair() ? "In your section: your own inbox is good, your partner's information is better, the best the two of you had is best." : "In your section: your own inbox is good, your team's information is better, the best your team had is best.") : "Your own reasoning is good, a source from the texts is better, the best source in the texts is best."}</p>
