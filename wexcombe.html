@@ -279,6 +279,8 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:.85rem;col
 #hlpal .sw{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px 5px 6px;background:#fff;cursor:pointer;font-size:.85rem;max-width:12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hlpal .sw i,.cc i,.nb-card i{display:inline-block;flex:none;width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 #hlpal .sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#hlpal .pinb{border:1px solid var(--line);border-radius:999px;padding:5px 10px;background:#fff;cursor:pointer;font-size:.85rem}
+#hlpal .pinb[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:#fff}
 #hlpal .rm{border:0;background:none;color:var(--warn);text-decoration:underline;cursor:pointer;font-size:.85rem;padding:5px 6px}
 #hlpal .x{border:0;background:none;cursor:pointer;font-size:1.1rem;line-height:1;padding:4px 8px;color:var(--ink-2);margin-left:auto}
 @media (max-width:600px){#hlpal{position:fixed;left:0;right:0;bottom:0;top:auto!important;max-width:none;border-radius:14px 14px 0 0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));justify-content:flex-start}}
@@ -916,6 +918,7 @@ function openPalette(span){
   hlOpenFor = span; span.classList.add("sel");
   const t = tagsOf(k), sx = simpOf(span.textContent);
   p.innerHTML = (sx ? `<button type="button" class="simpb" data-simple="1">${(st.simpOpen || []).includes(sx[0]) ? "Hide the simple version" : "Say it simply"}</button>` : "") + HL.map(([key, name, c]) => `<button type="button" class="sw" data-col="${key}" aria-pressed="${cur===key}" aria-label="${esc(name + (hlLabel(key) ? ": " + hlLabel(key) : ""))}"><i style="background:${c}"></i>${esc(hlLabel(key) || name)}</button>`).join("")
+    + (cur ? `<button type="button" class="pinb" data-pinhl="1" aria-pressed="${!!(st.pins || {})[k]}" title="${(st.pins || {})[k] ? "Unpin" : "Pin it to the top of your highlights"}"><span aria-hidden="true">📌</span> ${(st.pins || {})[k] ? "Pinned" : "Pin"}</button>` : "")   // pin from the palette too (Andrew, 16 Dec 2026)
     + (cur ? `<button type="button" class="rm" data-col="">Remove</button>` : "")
     + `<button type="button" class="x" aria-label="Close">×</button>`
     + (AE2 ? `<div class="lbl">Part of the argument</div><div class="row">${TAG_PARTS.map(x => `<button type="button" class="tg" data-part="${x}" aria-pressed="${t.p === x}">${x}</button>`).join("")}</div>` : "")
@@ -938,6 +941,11 @@ function openPalette(span){
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.simple) { const sp = hlOpenFor; closePalette(false); if (sp) simpToggle(sp); return; }
     if (b.classList.contains("x") || b.classList.contains("done")) return closePalette(true);
+    if (b.dataset.pinhl) {   // pin or unpin this highlight; the palette stays open so the colour can still change
+      st.pins = st.pins || {}; if (st.pins[k]) delete st.pins[k]; else st.pins[k] = true; save(); refreshNotebook();
+      const span = hlOpenFor; if (span) { openPalette(span); const again = p.querySelector("[data-pinhl]"); if (again) again.focus(); }
+      return;
+    }
     if (TAGS && !b.classList.contains("rm")) {   // colour and tags: the palette stays open until Done
       const sel = b.dataset.part ? `[data-part="${b.dataset.part}"]` : b.dataset.dec ? `[data-dec="${b.dataset.dec}"]` : `[data-col="${b.dataset.col}"]`;
       if (b.dataset.col) setHighlight(k, b.dataset.col);
