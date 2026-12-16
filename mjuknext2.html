@@ -2119,8 +2119,8 @@ function tabSubmit(){
     <ul>${W.instructions.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`}
     ${W.reader ? `<p><b>Your reader:</b> ${esc(W.reader)}</p>` : ""}
     ${(() => { const d = W.section && W.section.decision, c = d && st.decisions[d], x = W.reader_leans && c && (W.reader_leans[d] || {})[c];
-      return x ? `<p style="padding:10px 14px;border-left:4px solid var(--pine);background:#fff;border-radius:6px"><b>Your reader:</b> ${esc(x)}</p>`
-               : (W.reader_leans ? `<p class="small muted">Once your team has entered its decisions, you'll see here what your reader thinks at the moment.</p>` : ""); })()}
+      return x ? `<p style="padding:10px 14px;border-left:4px solid var(--pine);background:#fff;border-radius:6px"><b>The person you are writing to:</b> ${esc(x)}</p>`
+               : (W.reader_leans ? `<p class="small muted">Once your team has entered its decisions, you'll see here what the person you are writing to thinks at the moment.</p>` : ""); })()}
     ${PICKS && W.section ? `<p class="small" style="margin:10px 0 0"><b>Your picks for this text:</b></p>${picksHTML(true)}` : ""}
     ${W.genre ? genreHTML(W) : ""}
     ${S.rubric ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${esc(W.label)}</summary>
