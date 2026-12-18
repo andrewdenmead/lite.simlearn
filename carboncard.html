@@ -72,6 +72,10 @@ legend{font-weight:600;margin-bottom:.5rem}
 /* reading blocks */
 .prose{font:1.02rem/1.62 var(--serif)}
 .note{border-left:3px solid var(--line);padding:.25rem 0 .25rem 12px;margin:1rem 0}
+.vq{display:flex;flex-wrap:wrap;gap:6px;margin:.35em 0 .2em}
+.vqo{font:inherit;font-size:.95em;padding:.35em .75em;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;text-align:left}
+.vqo.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.vqo:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .note b{font-family:var(--sans)}
 .note.scar{border-color:var(--warn)}
 .note.proof{border-color:var(--pine)}
@@ -700,7 +704,7 @@ function renderSoloStart(){
   <header class="bar">${topBar("")}</header>
   <div class="wrap start">
     <h1>${esc(S.title)}</h1>
-    <p class="lede">You work for ${esc(S.org)}, <b>on your own</b>. You read ${AE2 ? "the papers" : "the emails"}, make ${num(S.decisions.length)} decisions and write ${S.writing && S.writing.label ? "a " + esc(S.writing.label) : "your text"}. Take your time: everything you need is on this page.</p>
+    <p class="lede">${S.you ? esc(S.you) : "You work for " + esc(S.org)}, <b>on your own</b>. You read ${AE2 ? "the papers" : "the emails"}, make ${num(S.decisions.length)} decisions and write ${S.writing && S.writing.label ? "a " + esc(S.writing.label) : "your text"}. Take your time: everything you need is on this page.</p>
     ${S.practice && S.mock_link ? `<div class="ack" style="border-color:#c98a00;background:#fff8e6"><b>⚠ This is not a FULL practice exam.</b>
       <p>This practice simulation has fewer listening and reading questions than the real exam: it practises the exam's <b>writing task</b>, with a model answer. For a full practice exam with the real number of questions and timings, use the mock exam: <a href="${esc(S.mock_link.code)}.html">${esc(S.mock_link.title)}</a>.</p></div>` : ""}
     ${S.ack_disclaimer ? `<div class="ack"><b>Before you start</b><p>${esc(S.disclaimer)}</p>
@@ -723,7 +727,7 @@ function renderStart(){
   <div class="wrap start">
     <h1>${esc(S.title)}</h1>
     ${HANDOVER_OPEN ? handoverBox(true) : ""}
-    <p class="lede">You work for ${esc(S.org)}. Your ${two ? "team of two" : "group"} has to ${B ? `split a ${money(B.target)} budget` : `make ${num(S.decisions.length)} decisions`} — and each of you holds information the other${two ? "" : "s"} ${two ? "doesn't" : "don't"} have.</p>
+    <p class="lede">${S.you ? esc(S.you) : "You work for " + esc(S.org)}. Your ${two ? "team of two" : "group"} has to ${B ? `split a ${money(B.target)} budget` : `make ${num(S.decisions.length)} decisions`} — and each of you holds information the other${two ? "" : "s"} ${two ? "doesn't" : "don't"} have.</p>
     ${S.ack_disclaimer ? `<div class="ack"><b>Before you start</b><p>${esc(S.disclaimer)}</p>
       <label><input type="checkbox" id="ack" ${st.ack ? "checked" : ""}> I understand</label></div>` : ""}
     <form id="startForm">
@@ -1282,6 +1286,7 @@ function tabContext(){
   const c = S.context;
   $("#main").innerHTML = `
     ${S.image ? `<figure class="hero"><img src="${S.image.src}" alt="${esc(S.image.alt)}"></figure>` : ""}
+    ${c.video ? videoHTML(c.video) : ""}
     ${c.article ? newsHTML(c.article) + `<div class="note"><b>Your task</b><div class="prose">${c.text.split("\n\n").map((p, i) => `<p>${hlHTML(p, "ctx", "p" + i)}</p>`).join("")}</div></div>`
       : `<div class="prose">${c.text.split("\n\n").map((p, i) => `<p>${hlHTML(p, "ctx", "p" + i)}</p>`).join("")}</div>`}
     ${c.scar ? `<div class="note scar"><b>${esc(c.scar.label)}</b><p class="prose">${hlHTML(c.scar.text, "ctx", "scar")}</p></div>` : ""}
@@ -1293,6 +1298,31 @@ function tabContext(){
     <p class="muted">You only see your own ${AE2 ? "papers" : "contacts"}. What the others know reaches you by talking to ${st.mode === "2" ? "your partner" : "your group"}.</p>
     <div class="contacts">${roles().map(r => `<div><b>${esc(roleName(r))}</b>${r.id===st.role?" (you)":""}<br><span class="muted">${r.characters.map(ch => `${esc(ch.name)}, ${esc(ch.title)}`).join(" · ")}</span></div>`).join("")}</div>`}`;
 }
+
+function videoHTML(V){   // a video to watch before the reading (Andrew, 17 Dec 2026): a link, never an embed, so the page sets no third-party cookies
+  // A question is a string (talk about it) or {q, tap:[…], many} (18 Dec 2026): things to tap, for a quick class
+  // discussion. Nothing is marked right or wrong, and nothing is handed in: taps only stay in this browser tab.
+  const list = (qs, grp, from) => `<ol start="${from}" style="margin:0;padding-left:1.3em">${qs.map((q, i) => {
+    if (typeof q === "string") return `<li style="margin:.35em 0">${esc(q)}</li>`;
+    const k = grp + i, on = (st.vq || {})[k] || [];
+    return `<li style="margin:.35em 0">${esc(q.q)}${q.many ? ` <span class="muted small">(tap all that fit)</span>` : ""}
+      <div class="vq">${q.tap.map((o, n) => `<button type="button" class="vqo${on.includes(n) ? " on" : ""}" aria-pressed="${on.includes(n)}" data-vq="${k}" data-vo="${n}"${q.many ? ` data-many="1"` : ""}>${esc(o)}</button>`).join("")}</div></li>`;
+  }).join("")}</ol>`;
+  const B = V.before || [], A = V.questions || [];
+  return `<div class="note video"><b>Watch first</b>
+    ${B.length ? `<p style="margin:.4em 0 .2em"><b>Before you watch</b></p>${list(B, "b", 1)}` : ""}
+    <p class="prose" style="margin:.5em 0 .2em"><a href="${esc(V.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(V.title)}</b></a> <span class="muted">(${esc(V.source)})</span></p>
+    ${V.note ? `<p class="muted" style="margin:0 0 .5em">${esc(V.note)}</p>` : ""}
+    ${A.length ? `<p style="margin:.4em 0 .2em"><b>Talk about it afterwards</b></p>${list(A, "a", B.length + 1)}` : ""}</div>`;
+}
+document.addEventListener("click", e => {   // the video card's taps: changed in place, so the page doesn't jump
+  const b = e.target.closest && e.target.closest("[data-vq]"); if (!b) return;
+  const k = b.dataset.vq, n = +b.dataset.vo; st.vq = st.vq || {};
+  const cur = st.vq[k] || [];
+  st.vq[k] = b.dataset.many ? (cur.includes(n) ? cur.filter(x => x !== n) : cur.concat(n)) : (cur.includes(n) ? [] : [n]);
+  b.parentNode.querySelectorAll("[data-vq]").forEach(x => { const on = st.vq[k].includes(+x.dataset.vo); x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+  save();
+});
 
 function newsHTML(N){   // AE: the background as a dated news article, cited like any source
   return `<article class="news"><p class="paper">${esc(N.paper)} · ${esc(N.date)}</p><h2 class="headline">${esc(N.headline)}</h2>
@@ -1356,8 +1386,28 @@ function tabFirstLookBudget(){
 function listeningAnswers(){
   try { return S.lc ? JSON.parse(unscramble(S.lc, `${S.salt}|listening`)) : null; } catch(e) { return null; }
 }
+// Next-semester prototype (16 Dec 2026; SWEEP.md "Next semester"): only on a cartridge with listening.trust / "lx".
+function listeningExtra(){
+  try { return S.lx ? JSON.parse(unscramble(S.lx, `${S.salt}|lx`)) : null; } catch(e) { return null; }
+}
+function whyHTML(w){
+  return w ? `<details class="small" style="margin:4px 0 0"><summary style="cursor:pointer;color:var(--pine)">Why?</summary><p style="margin:4px 0 0">${esc(w.note || "")}${w.phrase ? `<br><span class="muted">Useful English:</span> <i>${esc(w.phrase)}</i>` : ""}</p></details>` : "";
+}
+function trustHTML(L, X){
+  const T = L.trust; if (!T) return "";
+  st.trust = st.trust || {};
+  const done = !!(st.trustDone && X && X.trust), lv = T.levels;
+  return `<section style="margin-top:26px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:#fff">
+    <h3 style="margin:0 0 4px">${esc(T.title)}</h3><p class="small" style="margin:0 0 10px">${esc(T.intro)}</p>
+    ${T.claims.map(c => { const ok = done && st.trust[c.id] === X.trust[c.id];
+      return `<div class="mcq" style="margin-top:10px"><p style="margin:0"><strong>${esc(c.who)}</strong> says ${esc(c.claim)}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${lv.map(l => `<label class="${done ? (l === X.trust[c.id] ? "right" : (st.trust[c.id] === l ? "wrong" : "")) : ""}" style="flex:0 0 auto"><input type="radio" name="trust_${c.id}" value="${esc(l)}" ${st.trust[c.id] === l ? "checked" : ""} ${done ? "disabled" : ""}><span>${esc(l)}</span></label>`).join("")}</div>
+        ${done ? `<p class="res ${ok ? "ok" : "no"}">${ok ? "✓" : "✗"} ${esc(X.trust[c.id])}</p>${whyHTML((X.trust_why || {})[c.id])}` : ""}</div>`; }).join("")}
+    ${done ? "" : `<p style="margin-top:12px"><button type="button" class="btn" id="checkT">Check our ranking</button> <span class="muted small" id="checkMsgT" aria-live="polite"></span></p>`}
+  </section>`;
+}
 function tabListening(){
-  const L = S.listening, key = listeningAnswers(), done = !!(st.mcqDone && key);
+  const L = S.listening, key = listeningAnswers(), done = !!(st.mcqDone && key), X = listeningExtra();
   const n = L.questions.length, right = done ? L.questions.filter((q,i) => st.mcq[i] === key[i]).length : 0;
   $("#main").innerHTML = `
     ${L.src
@@ -1365,18 +1415,30 @@ function tabListening(){
          <audio controls preload="none" src="${esc(L.src)}" style="width:100%"></audio>
          <p class="muted small">If the player doesn't work: <a href="${esc(L.src)}" target="_blank" rel="noopener">open the MP3</a>.</p>`
       : `<p>Your teacher will play <b>${esc(L.name)}</b>. Answer while you listen${key ? ", then press <b>Check my answers</b>" : " — your teacher will go through the answers afterwards"}.</p>`}
+    ${L.preview_script ? `<details style="margin:10px 0 18px;padding:10px 14px;border:1px dashed var(--line);border-radius:10px"><summary style="cursor:pointer"><b>Prototype only:</b> no recording yet. Open the script the students would hear</summary>${L.preview_script.map(p => `<h4 style="margin:12px 0 4px">${esc(p.part)}</h4>${p.lines.map(([who, said]) => `<p class="small" style="margin:4px 0"><b>${esc(who)}:</b> ${esc(said)}</p>`).join("")}`).join("")}</details>` : ""}
     ${L.questions.map((q,i) => `${q.part && q.part !== (L.questions[i-1] || {}).part ? `<h3 class="lpart">${esc(q.part)}</h3>` : ""}<div class="mcq"><b>${i+1}. ${esc(q.q)}</b>
       ${Object.entries(q.options).map(([k,v]) => {
         const cls = !done ? "" : (k === key[i] ? "right" : (st.mcq[i] === k ? "wrong" : ""));
         return `<label class="${cls}"><input type="radio" name="mcq_${i}" value="${k}" ${st.mcq[i]===k?"checked":""} ${done?"disabled":""}><span>${k}: ${esc(v)}</span></label>`;
       }).join("")}
-      ${done ? (st.mcq[i] === key[i] ? `<p class="res ok">✓ Correct</p>` : `<p class="res no">✗ ${st.mcq[i] ? "Not quite" : "No answer"} — the answer is ${key[i]}</p>`) : ""}</div>`).join("")}
+      ${done ? (st.mcq[i] === key[i] ? `<p class="res ok">✓ Correct</p>` : `<p class="res no">✗ ${st.mcq[i] ? "Not quite" : "No answer"} — the answer is ${key[i]}</p>`) + whyHTML(X && X.q && X.q[i]) : ""}</div>`).join("")}
     ${!key ? "" : done
       ? `<div class="score">You got ${right} of ${n} right.</div>`
       : `<p style="margin-top:18px"><button type="button" class="btn" id="checkL">Check my answers</button>
-           <span class="muted small">You can't change your answers afterwards.</span></p><p id="checkMsg" class="small" aria-live="polite"></p>`}`;
+           <span class="muted small">You can't change your answers afterwards.</span></p><p id="checkMsg" class="small" aria-live="polite"></p>`}
+    ${trustHTML(L, X)}`;
+  $("#main").onchange = e => {
+    if (!e.target.name) return;
+    if (e.target.name.startsWith("trust_") && !st.trustDone) { st.trust[e.target.name.slice(6)] = e.target.value; save(); }
+    if (e.target.name.startsWith("mcq_") && !done) { st.mcq[e.target.name.split("_")[1]] = e.target.value; save(); }
+  };
+  const bt = $("#checkT");
+  if (bt) bt.onclick = () => {
+    const picked = L.trust.claims.map(c => st.trust[c.id]);
+    if (picked.some(x => !x) || new Set(picked).size !== picked.length) { $("#checkMsgT").textContent = "Give each speaker a different level first."; return; }
+    st.trustDone = true; save(); tabListening();
+  };
   if (done) return;
-  $("#main").onchange = e => { if (e.target.name && e.target.name.startsWith("mcq_")) { st.mcq[e.target.name.split("_")[1]] = e.target.value; save(); } };
   const b = $("#checkL");
   if (b) b.onclick = () => {
     const missing = L.questions.map((q,i) => st.mcq[i] ? null : i+1).filter(Boolean);
@@ -1406,6 +1468,8 @@ function tabSimReading(){
         ${A.standfirst ? `<p class="lede" style="margin:0 0 14px"><i>${esc(A.standfirst)}</i></p>` : ""}
         <div class="prose">${A.text.split("\n\n").map((p, i) => `<p>${A.numbered ? `<b class="pn">${i + 1}</b> ` : ""}${hlHTML(p, "art", "p" + i)}</p>`).join("")}</div>
       </div></article>
+      ${R.vocab ? `<details style="margin-top:14px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fff" open><summary style="cursor:pointer"><b>Useful language from the article</b> <span class="muted small">(${R.vocab.length} expressions, not tested)</span></summary>
+        ${R.vocab.map(v => `<div style="margin-top:10px"><b>${esc(v.term)}</b> <span class="small">${esc(v.gloss)}</span><br><span class="small muted"><i>${esc(v.example)}</i></span>${v.de ? ` <details style="display:inline-block;vertical-align:top" class="small"><summary style="cursor:pointer;color:var(--pine);list-style:none">Deutsch</summary>${esc(v.de)}</details>` : ""}</div>`).join("")}</details>` : ""}
     </div>
     <div class="qpanel"><h2>Questions on the article</h2>
       ${R.questions.map((q, i) => `<div class="mcq"><b>${i + 1}. ${esc(q.q)}</b>
@@ -1777,6 +1841,7 @@ function tabInbox(){
   if (AE2) {
     $("#main").innerHTML = `
       ${colourCodeHTML()}${decStripHTML()}
+      ${r.focus ? `<p style="padding:10px 14px;border-left:4px solid var(--pine);background:#fff;border-radius:6px"><b>Your area: ${esc(r.focus)}.</b> You can support either option. Make sure your ${pair() ? "partner" : "group"} hears what your sources say about it before you decide.</p>` : ""}
       <p>Read your ${num(r.characters.length)} papers. ${PRACTICE ? "Each one comes with three shorter texts: the data behind it, a counter text and another text like it." : "Each one has <b>three drawers</b>: the data behind it, a counter text and another text like it. Open and close them whenever you like."} As you read, <b>tap sentences</b> to highlight them and tag the part of the argument and the decision they matter for. ${SOLO ? "Your highlights are collected in the notes below and next to the questions on the Decisions page." : `Then tell ${pair() ? "your partner" : "your group"} what you found: they can't see your papers.`}</p>
       ${r.characters.map(c => sourceHTML(c)).join("")}
       <section class="nb"><h2 id="nbhead" tabindex="-1">${NB_TITLE}<span id="nbcount"></span></h2><p id="nblive" class="small muted" aria-live="polite"></p><div data-nb="inbox"></div></section>`;
@@ -1791,6 +1856,7 @@ function tabInbox(){
   }
   $("#main").innerHTML = `
     ${colourCodeHTML()}${decStripHTML()}
+    ${r.focus ? `<p style="padding:10px 14px;border-left:4px solid var(--pine);background:#fff;border-radius:6px"><b>Your area: ${esc(r.focus)}.</b> You can support either option. Make sure your ${pair() ? "partner" : "group"} hears what your contacts say about it before you decide.</p>` : ""}
     <p>Each contact will tell you <b>one more thing</b> — you choose what. All three are useful, but some matter much more than others — and what matters most often depends on what ${pair() ? "your partner's" : "your teammates'"} contacts know. <b>Talk to ${pair() ? "your partner" : "your group"} before you choose.</b> Your choice is final.</p>
     ${r.characters.map(c => mailHTML(c)).join("")}
     <section class="nb"><h2 id="nbhead" tabindex="-1">${NB_TITLE}<span id="nbcount"></span></h2><p id="nblive" class="small muted" aria-live="polite"></p><div data-nb="inbox"></div></section>`;
@@ -1928,6 +1994,37 @@ function tabBudget(){
 // the student's highlights beside the decisions (or the budget), with the same filter as everywhere else
 const NB_PANEL = () => `<details class="nbpanel sticky" id="nbpanel" ${st.nbClosed ? "" : "open"}><summary id="nbhead">${NB_TITLE}<span id="nbcount"></span></summary><p id="nblive" class="small muted" aria-live="polite"></p><section class="nb" data-nb="decisions"></section></details>`;
 function wirePanel(){ $("#nbpanel").ontoggle = e => { st.nbClosed = !e.target.open; save(); }; refreshNotebook(); }
+// "Tap a highlight" instead of the objection box (Andrew, 16 Dec 2026, after comparing it with a confidence tap on the
+// test pages: "Tap a highlight is better"; "picks": true, model mjuknext2): on the student's own decision, two slots
+// filled from their highlights and notes. The best point is often in a teammate's inbox ("the best is in another's
+// file, no?"), so each slot also takes a short typed note of what a teammate said. Not handed in.
+const PICKS = !!S.picks, PICK_SLOTS = [["for", "The best reason or figure for your choice"], ["against", "The best reason or figure against your choice"]];
+let pickOpen = null;
+// redraw without the page jumping (Andrew, 16 Dec 2026: "it kind of jumps - can it stay still?")
+function renderStill(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
+function pickItems(){
+  const reg = hlRegistry();
+  return Object.keys(reg).filter(k => (st.hl || {})[k]).map(k => ({k, t:reg[k].t, src:(reg[k].src && reg[k].src.name) || ""}))
+    .concat(noteItems().map(x => ({k:x.k, t:x.t, src:"My note"})));
+}
+function pickValue(slot){
+  const v = (st.picks || {})[slot]; if (!v) return null;
+  if (v.own) return {t:v.own, src:SOLO ? "My words" : "From my team"};
+  return pickItems().find(x => x.k === v.k) || null;   // a highlight that was removed since: the slot is empty again
+}
+function picksHTML(readOnly){
+  const items = pickItems();
+  return `<div class="small" style="margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff">
+    ${PICK_SLOTS.map(([slot, label]) => { const v = pickValue(slot), open = !readOnly && pickOpen === slot;
+      return `<div style="margin:4px 0 10px"><b>${label}</b>
+        ${v ? `<div style="margin:4px 0;padding:6px 10px;border-left:4px solid var(--pine)">${esc(v.t)}${v.src ? ` <span class="muted">(${esc(v.src)})</span>` : ""}</div>` : (readOnly ? `<div class="muted">Not chosen yet (Decisions tab).</div>` : "")}
+        ${readOnly ? "" : `<div style="margin-top:4px"><button type="button" class="linkish" data-pickopen="${slot}">${open ? "Close" : v ? "Change" : SOLO ? "Pick a highlight or say it in a few words" : `Pick a highlight or add ${pair() ? "your partner's" : "a teammate's"} point`}</button>${v ? ` · <button type="button" class="linkish" data-pickclear="${slot}">Clear</button>` : ""}${v && v.k ? ` · <button type="button" class="linkish" data-pickpin="${slot}" aria-pressed="${!!(st.pins || {})[v.k]}"><span aria-hidden="true">📌</span> ${(st.pins || {})[v.k] ? "Pinned (unpin)" : "Pin this"}</button>` : ""}</div>`}
+        ${!open ? "" : items.length
+          ? `<div style="margin-top:6px;display:grid;gap:6px">${items.map(x => `<button type="button" data-pick="${slot}" data-k="${esc(x.k)}" style="text-align:left;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;cursor:pointer;font:inherit">${esc(x.t)}${x.src ? ` <span class="muted">(${esc(x.src)})</span>` : ""}</button>`).join("")}</div>`
+          : `<p class="muted" style="margin:6px 0">You haven't highlighted anything yet. Go to your <button type="button" class="linkish" data-goinbox="1">Inbox</button> and tap a sentence.</p>`}
+        ${!open ? "" : `<p style="margin:8px 0 0">${SOLO ? "Or say it in a few words:" : `<b>Heard something stronger from ${pair() ? "your partner" : "a teammate"}?</b> Note it, and who said it:`}<br><input type="text" data-pickown="${slot}" maxlength="140" placeholder="${SOLO ? "In a few words" : "e.g. Name: what they told you"}" value="${esc(((st.picks || {})[slot] || {}).own || "")}" style="width:100%;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit"></p>`}
+      </div>`; }).join("")}</div>`;
+}
 const OBJECTION = AE2 ? "The strongest argument against your choice, and your answer to it" : "The biggest risk or strongest objection, and your answer to it";
 function tabDecisions(){
   if (B) return tabBudget();
@@ -1941,27 +2038,32 @@ function tabDecisions(){
         const head = d.group && d.group !== grp ? `<p class="decgroup">${esc(grp = d.group)}</p>` : "";
         return head + `<div class="dec"><h3>${esc(d.title)}</h3>
           ${["A","B"].map(o => `<label class="opt"><input type="radio" name="dec_${d.id}" value="${o}" ${st.decisions[d.id]===o?"checked":""}><span><b>${o}.</b> ${esc(d[o])}</span></label>`).join("")}
-          <label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
-          <textarea id="hw_${d.id}" data-hw="${d.id}">${esc(st.however[d.id]||"")}</textarea></div>`;
+          ${PICKS ? (d.id === ((roleWriting().section || {}).decision) ? `<p class="small" style="margin:8px 0 0"><b>You're writing about this decision.</b> Pick two things for your text${st.decisions[d.id] ? "" : " (choose A or B first)"}:</p>${picksHTML(false)}` : "")
+          : `<label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
+          <textarea id="hw_${d.id}" data-hw="${d.id}">${esc(st.however[d.id]||"")}</textarea>`}</div>`;
       }).join("")}</div>
       ${NB_PANEL()}
       </div>`;
     wirePanel();
-    $("#main").onchange = e => { if (e.target.name && e.target.name.startsWith("dec_")) { st.decisions[e.target.name.slice(4)] = e.target.value; save(); } };
-    $("#main").oninput = e => { if (e.target.dataset.hw) { st.however[e.target.dataset.hw] = e.target.value; save(); } };
+    $("#main").onchange = e => { if (e.target.dataset && e.target.dataset.pickown) { pickOpen = null; renderStill(); return; }
+      if (e.target.name && e.target.name.startsWith("dec_")) { st.decisions[e.target.name.slice(4)] = e.target.value; save(); if (PICKS) renderStill(); } };
+    $("#main").onclick = e => { pickClick(e); };   // never "= pickClick": a handler that returns false cancels the click, and the A/B radios stop working
+    $("#main").oninput = e => { if (e.target.dataset.hw) { st.however[e.target.dataset.hw] = e.target.value; save(); }
+      if (e.target.dataset.pickown) { st.picks = st.picks || {}; const v = e.target.value.trim(); if (v) st.picks[e.target.dataset.pickown] = {own:v}; else delete st.picks[e.target.dataset.pickown]; save(); } };
     return;
   }
   $("#main").innerHTML = `
     ${EXAM && readingParts("decisions").length ? `<div class="examq"><p class="qcount" id="qcount" aria-live="polite">${qCount("reading")} (all reading)</p>${readingParts("decisions").map(qPartHTML).join("")}</div>` : ""}
     <p>${CHOOSE1 ? `Choose <b>ONE</b> of the ${num(S.decisions.length)} decisions to write about, and tick A or B for it, <b>on your own</b>, using what you read and heard. Leave the other one blank: only the decision you choose is marked, and either is an equally good choice. Ticking the other decision moves your choice to it. Your choice isn't marked here: what counts is how you explain it in your ${esc(S.writing.label)}.`
          : EXAM ? `Make the ${num(S.decisions.length)} decisions <b>on your own</b>, using what you read and heard. Your choices aren't marked here: what counts is how you explain them in your ${esc(S.writing.label)}.`
-               : SOLO ? `Make the ${num(S.decisions.length)} decisions and enter your answers here. For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.` : `Agree the ${num(S.decisions.length)} decisions <b>${pair() ? "together" : "as a group"}</b>, then ${pair() ? "both of you enter" : "everyone enters"} the same answers here. For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`} Your highlights are beside the decisions.</p>
+               : SOLO ? `Make the ${num(S.decisions.length)} decisions and enter your answers here.${PICKS ? ` On the decision you're writing about, pick the best reason or figure for your choice and against it${SOLO ? "" : ": from your own highlights, or from what a " + (pair() ? "partner" : "teammate") + " told you"}.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`}` : `Agree the ${num(S.decisions.length)} decisions <b>${pair() ? "together" : "as a group"}</b>, then ${pair() ? "both of you enter" : "everyone enters"} the same answers here.${PICKS ? ` On the decision you're writing about, pick the best reason or figure for your choice and against it${SOLO ? "" : ": from your own highlights, or from what a " + (pair() ? "partner" : "teammate") + " told you"}.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`}`} Your highlights are beside the decisions.</p>
     <div class="writegrid"><div>
     ${S.decisions.map(d => `
       <div class="dec"><h3>${esc(d.title)}</h3>
         ${["A","B"].map(o => `<label class="opt"><input type="radio" name="dec_${d.id}" value="${o}" ${st.decisions[d.id]===o?"checked":""}><span><b>${o}.</b> ${esc(d[o])}</span></label>`).join("")}
         ${CHOOSE1 && st.decisions[d.id] ? `<p class="small"><b>You're writing about this decision.</b> <button type="button" class="linkish" data-clear="${d.id}">Clear</button></p>` : ""}
-        ${EXAM ? "" : `<label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
+        ${EXAM ? "" : PICKS ? (d.id === ((roleWriting().section || {}).decision) ? `<p class="small" style="margin:8px 0 0"><b>You're writing about this decision.</b> Pick two things for your text${st.decisions[d.id] ? "" : " (choose A or B first)"}:</p>${picksHTML(false)}` : "")
+        : `<label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
         <textarea id="hw_${d.id}" data-hw="${d.id}">${esc(st.however[d.id]||"")}</textarea>`}
       </div>`).join("")}
     ${!S.newsflash ? "" : all ? `<div class="flash"><b>Breaking news</b><div class="prose">${esc(unscramble(S.newsflash, `${S.salt}|newsflash`)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div></div>`
@@ -1969,12 +2071,30 @@ function tabDecisions(){
     </div>${NB_PANEL()}</div>`;
   wirePanel();
   if (EXAM) wireQuestions("reading");
-  $("#main").onchange = e => { if (e.target.name && e.target.name.startsWith("dec_")) {
+  $("#main").onchange = e => { if (e.target.dataset && e.target.dataset.pickown) { pickOpen = null; renderStill(); return; }
+    if (e.target.name && e.target.name.startsWith("dec_")) {
     const id = e.target.name.slice(4);
     if (CHOOSE1) S.decisions.forEach(d => { if (d.id !== id) delete st.decisions[d.id]; });   // one decision only
-    st.decisions[id] = e.target.value; save(); render(); } };
-  if (CHOOSE1) $("#main").onclick = e => { const id = e.target.dataset && e.target.dataset.clear; if (id) { delete st.decisions[id]; save(); render(); } };
-  $("#main").oninput = e => { if (e.target.dataset.hw) { st.however[e.target.dataset.hw] = e.target.value; save(); } };
+    st.decisions[id] = e.target.value; save(); renderStill(); } };
+  $("#main").onclick = e => {
+    if (pickClick(e)) return;
+    const id = CHOOSE1 && e.target.dataset && e.target.dataset.clear; if (id) { delete st.decisions[id]; save(); render(); } };
+  $("#main").oninput = e => {
+    if (e.target.dataset.hw) { st.however[e.target.dataset.hw] = e.target.value; save(); }
+    if (e.target.dataset.pickown) { st.picks = st.picks || {}; const v = e.target.value.trim(); if (v) st.picks[e.target.dataset.pickown] = {own:v}; else delete st.picks[e.target.dataset.pickown]; save(); }
+  };
+}
+
+function pickClick(e){   // the pick buttons on the Decisions tab (shared by the AE and the standard layout); true if it handled the click
+  const q = e.target.closest && e.target.closest("[data-pickopen],[data-pickclear],[data-pickpin],[data-pick],[data-goinbox]");
+  if (!(q && PICKS)) return false;
+  st.picks = st.picks || {};
+  if (q.dataset.goinbox) { st.tab = "inbox"; save(); render(); return true; }
+  if (q.dataset.pickopen) pickOpen = pickOpen === q.dataset.pickopen ? null : q.dataset.pickopen;
+  else if (q.dataset.pickclear) delete st.picks[q.dataset.pickclear];
+  else if (q.dataset.pickpin) { const k = (st.picks[q.dataset.pickpin] || {}).k; st.pins = st.pins || {}; if (k) { if (st.pins[k]) delete st.pins[k]; else st.pins[k] = true; } }   // the same pins as in "Your highlights"
+  else { st.picks[q.dataset.pick] = {k:q.dataset.k}; pickOpen = null; }
+  save(); renderStill(); return true;
 }
 
 // The writing task's name: "recommendation memo to Jane Doe", or just "literature review" when there is no addressee
@@ -2036,6 +2156,11 @@ function tabSubmit(){
       : `<p>${wordGuide(W)} Your ${esc(W.label)} should:</p>
     <ul>${W.instructions.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`}
     ${W.reader ? `<p><b>Your reader:</b> ${esc(W.reader)}</p>` : ""}
+    ${W.brief ? `<ul style="padding:10px 14px 10px 30px;border-left:4px solid var(--pine);background:#fff;border-radius:6px;margin:10px 0">
+        <li><b>Who you're writing to:</b> ${esc(W.brief.who)}</li>
+        <li><b>What they care about:</b> ${esc(W.brief.cares)}</li>
+        <li><b>What your text has to do:</b> ${esc(W.brief.purpose)}</li></ul>` : ""}   ${""/* the brief (Andrew, 16-17 Dec 2026): who, what they care about, what the text is for; no lean, no instructions on how to write it */}
+    ${PICKS && W.section ? `<p class="small" style="margin:10px 0 0"><b>Your picks for this text:</b></p>${picksHTML(true)}` : ""}
     ${W.genre ? genreHTML(W) : ""}
     ${S.rubric ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${esc(W.label)}</summary>
       <p class="small">The eight argument moves. Your feedback and your exam grade come from which ones you make, and how well. ${W.section ? (pair() ? "In your section: your own inbox is good, your partner's information is better, the best the two of you had is best." : "In your section: your own inbox is good, your team's information is better, the best your team had is best.") : "Your own reasoning is good, a source from the texts is better, the best source in the texts is best."}</p>
