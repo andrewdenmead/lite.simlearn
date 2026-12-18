@@ -72,9 +72,27 @@ legend{font-weight:600;margin-bottom:.5rem}
 /* reading blocks */
 .prose{font:1.02rem/1.62 var(--serif)}
 .note{border-left:3px solid var(--line);padding:.25rem 0 .25rem 12px;margin:1rem 0}
-.vq{display:flex;flex-wrap:wrap;gap:6px;margin:.35em 0 .2em}
-.vqo{font:inherit;font-size:.95em;padding:.35em .75em;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;text-align:left}
-.vqo.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.note.video{border:1px solid var(--line);border-radius:10px;background:#fff;padding:0;overflow:hidden}
+.vhead{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);text-decoration:none;color:var(--ink)}
+.vhead:hover .vt{text-decoration:underline}
+.vplay{flex:none;width:40px;height:40px;border-radius:50%;background:var(--pine);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;padding-left:3px}
+.vk{display:block;font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.vt{display:block;font-weight:700;font-size:1.05em;line-height:1.25}
+.vs{display:block;font-size:.85em;color:var(--ink-2)}
+.vnote{margin:0;padding:10px 16px 0;font-size:.9em;color:var(--ink-2)}
+.vsec{padding:12px 16px 6px}
+.vsec + .vsec{border-top:1px solid var(--line)}
+.vsec h3{margin:0 0 8px;font:inherit;font-size:.72em;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.vqq{display:grid;grid-template-columns:1.7em 1fr;gap:0 6px;margin:0 0 12px}
+.vqn{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.vqq p{margin:0}
+.vq{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;margin:7px 0 0}
+.vq.few{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.vqo{display:flex;align-items:center;gap:8px;font:inherit;font-size:.93em;line-height:1.25;padding:.5em .7em;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);cursor:pointer;text-align:left}
+.vqo::before{content:"";flex:none;width:14px;height:14px;border:1.5px solid #9AA4B1;border-radius:50%;background:#fff}
+.vqo[data-many]::before{border-radius:3px}
+.vqo.on{border-color:var(--pine);background:#E8EEF6}
+.vqo.on::before{border-color:var(--pine);background:var(--pine);box-shadow:inset 0 0 0 2.5px #fff}
 .vqo:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .note b{font-family:var(--sans)}
 .note.scar{border-color:var(--warn)}
@@ -1302,18 +1320,20 @@ function tabContext(){
 function videoHTML(V){   // a video to watch before the reading (Andrew, 17 Dec 2026): a link, never an embed, so the page sets no third-party cookies
   // A question is a string (talk about it) or {q, tap:[…], many} (18 Dec 2026): things to tap, for a quick class
   // discussion. Nothing is marked right or wrong, and nothing is handed in: taps only stay in this browser tab.
-  const list = (qs, grp, from) => `<ol start="${from}" style="margin:0;padding-left:1.3em">${qs.map((q, i) => {
-    if (typeof q === "string") return `<li style="margin:.35em 0">${esc(q)}</li>`;
-    const k = grp + i, on = (st.vq || {})[k] || [];
-    return `<li style="margin:.35em 0">${esc(q.q)}${q.many ? ` <span class="muted small">(tap all that fit)</span>` : ""}
-      <div class="vq">${q.tap.map((o, n) => `<button type="button" class="vqo${on.includes(n) ? " on" : ""}" aria-pressed="${on.includes(n)}" data-vq="${k}" data-vo="${n}"${q.many ? ` data-many="1"` : ""}>${esc(o)}</button>`).join("")}</div></li>`;
-  }).join("")}</ol>`;
+  const list = (qs, grp, from) => qs.map((q, i) => {
+    const num = `<span class="vqn">${from + i}.</span>`;
+    if (typeof q === "string") return `<div class="vqq">${num}<p>${esc(q)}</p></div>`;
+    const k = grp + i, on = (st.vq || {})[k] || [], few = q.tap.every(o => o.length < 14);
+    return `<div class="vqq">${num}<div><p>${esc(q.q)}${q.many ? ` <span class="muted small">Tap all that fit.</span>` : ""}</p>
+      <div class="vq${few ? " few" : ""}">${q.tap.map((o, n) => `<button type="button" class="vqo${on.includes(n) ? " on" : ""}" aria-pressed="${on.includes(n)}" data-vq="${k}" data-vo="${n}"${q.many ? ` data-many="1"` : ""}>${esc(o)}</button>`).join("")}</div></div></div>`;
+  }).join("");
   const B = V.before || [], A = V.questions || [];
-  return `<div class="note video"><b>Watch first</b>
-    ${B.length ? `<p style="margin:.4em 0 .2em"><b>Before you watch</b></p>${list(B, "b", 1)}` : ""}
-    <p class="prose" style="margin:.5em 0 .2em"><a href="${esc(V.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(V.title)}</b></a> <span class="muted">(${esc(V.source)})</span></p>
-    ${V.note ? `<p class="muted" style="margin:0 0 .5em">${esc(V.note)}</p>` : ""}
-    ${A.length ? `<p style="margin:.4em 0 .2em"><b>Talk about it afterwards</b></p>${list(A, "a", B.length + 1)}` : ""}</div>`;
+  return `<div class="note video">
+    <a class="vhead" href="${esc(V.url)}" target="_blank" rel="noopener noreferrer"><span class="vplay" aria-hidden="true">▶</span>
+      <span><span class="vk">Watch first</span><span class="vt">${esc(V.title)}</span><span class="vs">${esc(V.source)}</span></span></a>
+    ${V.note ? `<p class="vnote">${esc(V.note)}</p>` : ""}
+    ${B.length ? `<div class="vsec"><h3>Before you watch</h3>${list(B, "b", 1)}</div>` : ""}
+    ${A.length ? `<div class="vsec"><h3>After the video</h3>${list(A, "a", 1)}</div>` : ""}</div>`;
 }
 document.addEventListener("click", e => {   // the video card's taps: changed in place, so the page doesn't jump
   const b = e.target.closest && e.target.closest("[data-vq]"); if (!b) return;
