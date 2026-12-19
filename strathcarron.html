@@ -2255,11 +2255,13 @@ function tabWorkshop(){
   }
   $("#main").innerHTML = `<h2 style="margin-top:0">${esc(WS.title)}</h2>${nav}${body}`;
   $("#main")._ws = true;
-  const again = keep => { const y = window.scrollY; save(); tabWorkshop(); window.scrollTo(0, keep ? y : 0); };
+  const again = keep => { const y = window.scrollY, was = st.wsShared; wsShareCheck(); save();
+    if (!was && st.wsShared) render(); else tabWorkshop();   // the papers have just been added: the tab strip gets its dot
+    window.scrollTo(0, keep ? y : 0); };
   $("#main").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     const d = b.dataset;
-    if (d.wsgo) { wsState().done = true; st.tab = d.wsgo; save(); render(); return window.scrollTo(0, 0); }
+    if (d.wsgo) { st.tab = d.wsgo; save(); render(); return window.scrollTo(0, 0); }
     if (d.wsstep !== undefined) { w.step = +d.wsstep; return again(false); }
     if (d.wsm !== undefined && !w.checked) { w.m[d.wsm] = d.v; return again(true); }
     if (d.wsact === "check" && !b.disabled) { w.checked = true; return again(true); }
@@ -2273,12 +2275,18 @@ function tabWorkshop(){
 // added to the research tab so they have the whole set"): in a workshop sim everyone writes the whole section, so
 // once the group has made all its decisions the teammates' papers appear under the student's own. Before that the
 // roles still have to tell each other what they read.
-// The teammates' papers are added once the group has decided and the student has finished the workshop (or has gone
-// on to the Write tab). A red dot on Research and a pop-up say so; the dot goes when Research has been opened once
+// The teammates' papers are added once the group has decided and the student has finished the workshop (every step: the moves
+// checked, every pair answered, a problem named for every sentence of the draft; "they should have to do the
+// workshop"). A red dot on Research and a pop-up say so; the dot goes when Research has been opened once
 // (Andrew, 19 Dec 2026).
+function wsDone(){
+  const WS = S.workshop, w = st.ws; if (!w) return false;
+  if (w.done) return true;
+  return w.done = !!(w.checked && WS.pairs.items.every((_, i) => w.p[i] !== undefined) && WS.draft.sentences.every((_, i) => w.f[i]));
+}
 function wsShareCheck(){
   if (!S.workshop || !S.workshop.share_sources || st.handover) return;
-  if (!st.wsShared && S.decisions.every(d => st.decisions[d.id]) && ((st.ws && st.ws.done) || st.tab === "submit")) { st.wsShared = true; st.wsNew = st.tab !== "inbox"; st.wsPop = st.wsNew; save(); }
+  if (!st.wsShared && S.decisions.every(d => st.decisions[d.id]) && wsDone()) { st.wsShared = true; st.wsNew = st.tab !== "inbox"; st.wsPop = st.wsNew; save(); }
   if (st.wsNew && st.tab === "inbox") { st.wsNew = false; st.wsPop = false; save(); }
 }
 function wsShareNote(){
@@ -2295,7 +2303,7 @@ function wsOtherSourcesHTML(r){
   const mine = new Set(r.characters.map(c => c.id)), seen = new Set();
   const others = S.roles.flatMap(x => x.characters).filter(c => !mine.has(c.id) && !seen.has(c.id) && seen.add(c.id));
   if (!others.length) return "";
-  if (!st.wsShared) return `<p class="muted" style="margin-top:18px">When your group has made all its decisions and you have finished the workshop, your teammates' papers will appear here too, so that everyone has the whole set for the writing.</p>`;
+  if (!st.wsShared) return `<p class="muted" style="margin-top:18px">When your group has made all its decisions and you have done every step of the workshop, your teammates' papers will appear here too, so that everyone has the whole set for the writing.</p>`;
   return `<h2 style="margin-top:22px">Your teammates' papers</h2><p class="muted">Here is the whole set for your writing.</p>${others.map(c => sourceHTML(c)).join("")}`;
 }
 // On the Write tab: what the group's decisions mean for this part, frames, and the student's repaired sentences.
@@ -2312,7 +2320,8 @@ function wsWriteHTML(W){
   const facts = keys.length ? `<h3 style="margin:14px 0 4px">What your group did</h3>${WS.facts_intro ? `<p class="small muted" style="margin:0 0 8px">${esc(WS.facts_intro)}</p>` : ""}${keys.map(k => card(WS.facts[k])).join("")}` : "";
   const mine = Object.keys(w.fx).map(k => (w.fx[k] || "").trim()).filter(Boolean);
   const ins = t => `<button type="button" class="wsins" data-wsins="${esc(t)}" title="Add to my text">${esc(t)}</button>`;
-  return `${facts}
+  const todo = WS.share_sources && !st.wsShared ? `<p class="note" style="margin:0 0 12px"><b>Before you write:</b> ${S.decisions.every(d => st.decisions[d.id]) ? "" : "make all your group's decisions and "}do every step of the Workshop tab. Your teammates' papers are then added to your Research tab, so that you have the whole set.</p>` : "";
+  return `${todo}${facts}
     ${WS.frames ? `<details class="rubric" open><summary>Sentence frames (tap one to add it to your text)</summary><div class="wsbank">${WS.frames.map(ins).join("")}</div></details>` : ""}
     ${mine.length ? `<details class="rubric"><summary>Your sentences from the workshop (tap one to add it)</summary><div class="wsbank">${mine.map(ins).join("")}</div></details>` : ""}`;
 }
