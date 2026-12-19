@@ -72,6 +72,33 @@ legend{font-weight:600;margin-bottom:.5rem}
 /* reading blocks */
 .prose{font:1.02rem/1.62 var(--serif)}
 .note{border-left:3px solid var(--line);padding:.25rem 0 .25rem 12px;margin:1rem 0}
+.wsnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.wsnav button{font:inherit;font-size:.9rem;padding:.4em .85em;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+.wsnav button.on{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600}
+.wsnav button span{display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--panel);color:var(--ink);text-align:center;font-size:.8em;margin-right:.4em;font-weight:700}
+.wscard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
+.wscard h3{margin:0 0 8px;font-family:var(--sans);font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.wscard ul{margin:0;padding-left:1.2em} .wscard p{margin:0 0 6px}
+.wsmoves{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;padding:0 !important;list-style:none;font-family:var(--sans);font-size:.92rem}
+.wsmoves li{background:var(--panel);border-radius:7px;padding:7px 10px}
+.wssent{padding:10px 0;border-top:1px solid var(--line)} .wssent:first-of-type{border-top:0}
+.wschips{display:flex;flex-wrap:wrap;gap:6px}
+.wschip{font:inherit;font-family:var(--sans);font-size:.85rem;padding:.3em .7em;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+.wschip.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.wschip.right,.wsopt.right{background:#E4F1EA;border-color:#2F6B4F;color:var(--ink)} .wschip.right{background:#2F6B4F;color:#fff}
+.wschip.wrong{background:#F8E7E7;border-color:var(--warn);color:var(--warn);text-decoration:line-through} .wsopt.wrong{background:#F8E7E7;border-color:var(--warn)}
+.wswhy{margin:8px 0 0 !important;padding:8px 12px;border-radius:7px;font-family:var(--sans);font-size:.92rem;background:var(--panel)}
+.wswhy.good{background:#E4F1EA} .wswhy.bad{background:#F8E7E7}
+.wspair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wsopt{font:inherit;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;line-height:1.5;color:var(--ink)}
+.wsopt b{display:block;font-family:var(--sans);font-size:.75rem;color:var(--ink-2);margin-bottom:3px}
+.wsrow{margin:12px 0 0 !important;font-family:var(--sans)}
+.wsfix{width:100%;min-height:64px;margin-top:8px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.wsbank{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
+.wsins{font:inherit;text-align:left;padding:7px 10px;border:1px dashed #9AA4B1;border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+.wsins:hover{border-color:var(--pine);background:#F2F5FA}
+.btn.ghost{background:#fff;color:var(--pine);border:1px solid var(--pine)}
+@media (max-width:640px){.wspair{grid-template-columns:1fr}}
 .note.video{border:1px solid var(--line);border-radius:10px;background:#fff;padding:0;overflow:hidden}
 .vhead{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--panel);text-decoration:none;color:var(--ink)}
 .vhead:hover .vt{text-decoration:underline}
@@ -1224,7 +1251,7 @@ document.addEventListener("input", e => {
 
 /* ---------- main shell ---------- */
 const PRACTICE = !!S.practice;   // a practice paper (Andrew, 10 Nov 2026): no First look, no drawers; it works like the paper exam
-const ALL_TABS = [["context","Context"], ...(S.who ? [["who","Who's who"]] : []), ...(AE2 ? [["listening","Listening"], ...(PRACTICE ? [] : [["firstlook","First look"]])] : [...(PRACTICE ? [] : [["firstlook","First look"]]),["listening","Listening"],["article","Reading"]]),["inbox", AE2 ? "Research" : "Inbox"],["decisions", B ? "Budget" : "Decisions"],["submit","Write & submit"], ...(S.model ? [["model","Model answer"]] : [])];
+const ALL_TABS = [["context","Context"], ...(S.who ? [["who","Who's who"]] : []), ...(AE2 ? [["listening","Listening"], ...(PRACTICE ? [] : [["firstlook","First look"]])] : [...(PRACTICE ? [] : [["firstlook","First look"]]),["listening","Listening"],["article","Reading"]]),["inbox", AE2 ? "Research" : "Inbox"],["decisions", B ? "Budget" : "Decisions"], ...(S.workshop ? [["workshop", S.workshop.tab || "Workshop"]] : []),["submit","Write & submit"], ...(S.model ? [["model","Model answer"]] : [])];
 const partTab = p => p.tab || "emails";
 const EXAM_TABS = EXAM ? (EX.article
   ? [["context","Situation"], ...(EX.listening ? [["listening","Listening"]] : []), ["article","Article"], ["reading", DOCS === "emails" ? "Emails" : "Briefing notes"], ["decisions","Decisions"], ["submit","Write & submit"]]
@@ -1248,8 +1275,9 @@ function keepTabInView(prev){   // after a re-render, keep the strip where it wa
 
 function render(){
   closePalette(false);
+  { const mm = document.getElementById("main"); if (mm && mm._ws && st.tab !== "workshop") { mm.onclick = null; mm.oninput = null; mm._ws = false; } }   // the workshop's handlers go with its tab
   document.querySelectorAll("audio").forEach(x => x.pause());   // a recording stops (and remembers where) when the tab changes
-  $("#app").classList.toggle("wide", !!st.role && !SPEAK && (st.tab === "submit" || st.tab === "decisions" || st.tab === "reading" || st.tab === "article"));
+  $("#app").classList.toggle("wide", !!st.role && !SPEAK && (st.tab === "submit" || st.tab === "decisions" || st.tab === "workshop" || st.tab === "reading" || st.tab === "article"));
   if (!st.role && TEACH && S.roles && S.roles.length) { st.mode = "3"; st.role = S.roles[0].id; st.tab = "context"; }
   if (!st.role) { document.title = S.title; return renderStart(); }
   const HO = st.handover, tabs = TABS.filter(([k]) => !(HO && k === "submit"));   // no submitting from a hand-over tab
@@ -1306,7 +1334,7 @@ function render(){
     pendingPick = {}; render(); window.scrollTo(0,0);
   };
   (SPEAK ? {context:tabSpeakBrief, reading:tabSpeakEmails, listening:tabSpeakListening, deal:tabDeal, submit:tabSpeakSubmit}
-   : {context:tabContext, firstlook:tabFirstLook, listening:EXAM ? tabExamListening : tabListening, inbox:tabInbox, who:tabWho, reading:tabReading, article:EXAM ? tabArticle : tabSimReading, decisions:tabDecisions, submit:tabSubmit, model:tabModel})[st.tab]();
+   : {context:tabContext, firstlook:tabFirstLook, listening:EXAM ? tabExamListening : tabListening, inbox:tabInbox, who:tabWho, reading:tabReading, article:EXAM ? tabArticle : tabSimReading, decisions:tabDecisions, workshop:tabWorkshop, submit:tabSubmit, model:tabModel})[st.tab]();
 }
 
 /* ---------- tabs ---------- */
@@ -2176,6 +2204,79 @@ function wordGuide(W){
   return `About ${W.words} words${per} (anything from ${W.words_range[0]} to ${W.words_range[1]} is fine).`;
 }
 
+// ---- The workshop (Andrew, 19 Dec 2026; the aldersund2 trial) --------------------------------------------------
+// A sim whose writing is a SECTION OF A PAPER (a method, an introduction …) teaches how that section is written
+// before the Write tab: S.workshop = {moves:[[id,label,what]], model:{about, sentences:[[text, move, why]], talk},
+// pairs:{intro, items:[[a, b, right index, why]], style:[…]}, draft:{intro, problems:[[id,label]],
+// sentences:[[text, problem, why, a possible version]]}, frames:[…], facts:{<decision id>:{part, says, rules:
+// [{when:{D1:"B"}, facts:[…]}]}}}. Three steps here (read one, hear the style, repair a draft); the Write tab then
+// shows what the group's own decisions mean for the student's part (facts), sentence frames and the student's own
+// repaired sentences, each of which goes into the text at a tap. Nothing here is marked or handed in.
+function wsState(){ return st.ws || (st.ws = {step: 0, m: {}, checked: false, p: {}, f: {}, fx: {}}); }
+function tabWorkshop(){
+  const WS = S.workshop, w = wsState(), STEPS = WS.steps || ["Read one", "Hear the style", "Repair a draft"];
+  const nav = `<div class="wsnav">${STEPS.map((t, i) => `<button type="button" class="${w.step === i ? "on" : ""}" data-wsstep="${i}"><span>${i + 1}</span>${esc(t)}</button>`).join("")}<button type="button" data-wsgo="submit"><span>${STEPS.length + 1}</span>Write yours</button></div>`;
+  let body = "";
+  if (w.step === 0) {
+    const M = WS.model, n = M.sentences.length, done = M.sentences.filter((_, i) => w.m[i]).length, right = M.sentences.filter((x, i) => w.m[i] === x[1]).length;
+    body = `<p class="muted">${esc(M.about)}</p>
+      <div class="wscard"><h3>The moves</h3><ul class="wsmoves">${WS.moves.map(m => `<li><b>${esc(m[1])}:</b> ${esc(m[2])}</li>`).join("")}</ul></div>
+      <div class="wscard"><h3>${esc(M.title || "The section")}</h3>${M.sentences.map((x, i) => `<div class="wssent"><p class="prose">${esc(x[0])}</p><div class="wschips">${WS.moves.map(m => {
+          let c = w.m[i] === m[0] ? " on" : ""; if (w.checked) c = m[0] === x[1] ? " right" : w.m[i] === m[0] ? " wrong" : "";
+          return `<button type="button" class="wschip${c}" data-wsm="${i}" data-v="${esc(m[0])}">${esc(m[1])}</button>`; }).join("")}</div>
+          ${w.checked ? `<p class="wswhy ${w.m[i] === x[1] ? "good" : "bad"}">${esc(x[2])}</p>` : ""}</div>`).join("")}
+        <p class="wsrow">${w.checked ? `<b>${right} of ${n}</b> <button type="button" class="btn ghost" data-wsact="again">Try again</button> <button type="button" class="btn" data-wsstep="1">Next: hear the style</button>`
+          : `<button type="button" class="btn" data-wsact="check" ${done < n ? "disabled" : ""}>Check</button> <span class="small muted">${done} of ${n} chosen</span>`}</p></div>
+      ${w.checked && M.talk ? `<div class="wscard"><h3>Talk about it</h3><p>${esc(M.talk)}</p></div>` : ""}`;
+  } else if (w.step === 1) {
+    const P = WS.pairs, all = P.items.every((_, i) => w.p[i] !== undefined);
+    body = `<p class="muted">${esc(P.intro)}</p>${P.items.map((x, i) => { const a = w.p[i]; return `<div class="wscard"><h3>Pair ${i + 1}</h3><div class="wspair">${[0, 1].map(k => {
+        let c = ""; if (a !== undefined) c = k === x[2] ? " right" : a === k ? " wrong" : "";
+        return `<button type="button" class="wsopt${c}" data-wsp="${i}" data-k="${k}"><b>${"AB"[k]}</b>${esc(x[k])}</button>`; }).join("")}</div>
+        ${a !== undefined ? `<p class="wswhy ${a === x[2] ? "good" : "bad"}">${esc(x[3])}</p>` : ""}</div>`; }).join("")}
+      ${all ? `<div class="wscard"><h3>So, the style</h3><ul>${P.style.map(x => `<li>${x}</li>`).join("")}</ul><p class="wsrow"><button type="button" class="btn" data-wsstep="2">Next: repair a draft</button></p></div>` : ""}`;
+  } else {
+    const D = WS.draft;
+    body = `<p class="muted">${esc(D.intro)}</p>${D.sentences.map((x, i) => { const a = w.f[i]; return `<div class="wscard"><h3>Sentence ${i + 1}</h3><p class="prose">${esc(x[0])}</p>
+        <div class="wschips">${D.problems.map(q => { let c = ""; if (a) c = q[0] === x[1] ? " right" : a === q[0] ? " wrong" : ""; return `<button type="button" class="wschip${c}" data-wsf="${i}" data-v="${esc(q[0])}">${esc(q[1])}</button>`; }).join("")}</div>
+        ${a ? `<p class="wswhy ${a === x[1] ? "good" : "bad"}">${esc(x[2])}</p>` : ""}
+        ${a && x[3] ? `<textarea class="wsfix" data-wsfx="${i}" placeholder="Your version…">${esc(w.fx[i] || "")}</textarea><details><summary class="small">One possible version</summary><p class="prose">${esc(x[3])}</p></details>` : ""}</div>`; }).join("")}
+      <p class="wsrow"><button type="button" class="btn" data-wsgo="submit">Next: write yours</button> <span class="small muted">Your own versions wait for you on the Write tab.</span></p>`;
+  }
+  $("#main").innerHTML = `<h2 style="margin-top:0">${esc(WS.title)}</h2>${nav}${body}`;
+  $("#main")._ws = true;
+  const again = keep => { const y = window.scrollY; save(); tabWorkshop(); window.scrollTo(0, keep ? y : 0); };
+  $("#main").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const d = b.dataset;
+    if (d.wsgo) { st.tab = d.wsgo; save(); render(); return window.scrollTo(0, 0); }
+    if (d.wsstep !== undefined) { w.step = +d.wsstep; return again(false); }
+    if (d.wsm !== undefined && !w.checked) { w.m[d.wsm] = d.v; return again(true); }
+    if (d.wsact === "check" && !b.disabled) { w.checked = true; return again(true); }
+    if (d.wsact === "again") { w.m = {}; w.checked = false; return again(false); }
+    if (d.wsp !== undefined && w.p[d.wsp] === undefined) { w.p[d.wsp] = +d.k; return again(true); }
+    if (d.wsf !== undefined && !w.f[d.wsf]) { w.f[d.wsf] = d.v; return again(true); }
+  };
+  $("#main").oninput = e => { const t = e.target; if (t.dataset && t.dataset.wsfx !== undefined) { w.fx[t.dataset.wsfx] = t.value; save(); } };
+}
+// On the Write tab: what the group's decisions mean for this part, frames, and the student's repaired sentences.
+function wsWriteHTML(W){
+  const WS = S.workshop, w = wsState(), sec = W.section, F = sec && WS.facts && WS.facts[sec.decision];
+  let facts = "";
+  if (F) {
+    const rule = F.rules.find(r => Object.keys(r.when || {}).every(k => st.decisions[k] === r.when[k]));
+    const need = [...new Set(F.rules.flatMap(r => Object.keys(r.when || {})))].filter(k => !st.decisions[k]);
+    facts = `<div class="wscard"><h3>What your group did: ${esc(F.part)}</h3>${need.length && !(rule && !Object.keys(rule.when || {}).length)
+      ? `<p class="small">This depends on what your group decides. Go to the Decisions tab first (${need.map(k => "Decision " + k.replace(/\D/g, "")).join(", ")}).</p>`
+      : rule ? `<p class="small" style="margin:0 0 4px">${esc(F.says)}</p><ul>${rule.facts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
+  }
+  const mine = Object.keys(w.fx).map(k => (w.fx[k] || "").trim()).filter(Boolean);
+  const ins = t => `<button type="button" class="wsins" data-wsins="${esc(t)}" title="Add to my text">${esc(t)}</button>`;
+  return `${facts}
+    ${WS.frames ? `<details class="rubric" open><summary>Sentence frames (tap one to add it to your text)</summary><div class="wsbank">${WS.frames.map(ins).join("")}</div></details>` : ""}
+    ${mine.length ? `<details class="rubric"><summary>Your sentences from the workshop (tap one to add it)</summary><div class="wsbank">${mine.map(ins).join("")}</div></details>` : ""}`;
+}
+
 function tabSubmit(){
   const W = roleWriting();
   $("#main").innerHTML = `
@@ -2195,9 +2296,10 @@ function tabSubmit(){
         <li><b>Who you're writing to:</b> ${esc(W.brief.who)}</li>
         <li><b>What they care about:</b> ${esc(W.brief.cares)}</li>
         <li><b>What your text has to do:</b> ${esc(W.brief.purpose)}</li></ul>` : ""}   ${""/* the brief (Andrew, 16-17 Dec 2026): who, what they care about, what the text is for; no lean, no instructions on how to write it */}
-    ${PICKS && W.section ? `<p class="small" style="margin:10px 0 0"><b>Your picks for this text:</b></p>${picksHTML(true)}` : ""}
+    ${PICKS && W.section && !S.workshop ? `<p class="small" style="margin:10px 0 0"><b>Your picks for this text:</b></p>${picksHTML(true)}` : ""}
+    ${S.workshop ? wsWriteHTML(W) : ""}
     ${W.genre ? genreHTML(W) : ""}
-    ${S.rubric ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${esc(W.label)}</summary>
+    ${S.rubric && !S.workshop ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${esc(W.label)}</summary>
       <p class="small">The eight argument moves. Your feedback and your exam grade come from which ones you make, and how well. ${W.section ? (pair() ? "In your section: your own inbox is good, your partner's information is better, the best the two of you had is best." : "In your section: your own inbox is good, your team's information is better, the best your team had is best.") : "Your own reasoning is good, a source from the texts is better, the best source in the texts is best."}</p>
       ${S.rubric.map(c => `<h3>${c.colour ? `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${esc(c.colour)};margin-right:6px"></span>` : ""}${esc(c.name)}${c.core === false ? ` <span class="small muted">(an extra)</span>` : ""}</h3><p class="aim small">${esc(c.aim)}</p><ul class="small">${((W.section && c.look_for_section) || c.look_for).map(x => pair() ? x.replace(/a teammate's/g, "your partner's").replace(/teammate/g, "partner").replace(/The team's/g, "The pair's").replace(/the team/g, "the two of you") : x).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
       ${S.referencing ? `<h3>${esc(S.referencing.name)} <span class="small muted">(academic writing)</span></h3><p class="aim small">${esc(S.referencing.aim)}</p>` : ""}
@@ -2229,6 +2331,7 @@ function tabSubmit(){
   const gb = $("#genre"); if (gb) gb.ontoggle = () => { st.genreOpen = gb.open; save(); };
   if ($("#consent")) $("#consent").onchange = e => { st.consent = e.target.checked; save(); $("#out").innerHTML = ""; };
   $("#make").onclick = makeSubmission;
+  document.querySelectorAll("[data-wsins]").forEach(b => b.onclick = () => insertCite(b.dataset.wsins));
   showEnding();
 }
 
