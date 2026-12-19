@@ -1907,6 +1907,7 @@ function tabInbox(){
       ${r.focus ? `<p style="padding:10px 14px;border-left:4px solid var(--pine);background:#fff;border-radius:6px"><b>Your area: ${esc(r.focus)}.</b> You can support either option. Make sure your ${pair() ? "partner" : "group"} hears what your sources say about it before you decide.</p>` : ""}
       <p>Read your ${num(r.characters.length)} papers. ${PRACTICE ? "Each one comes with three shorter texts: the data behind it, a counter text and another text like it." : "Each one has <b>three drawers</b>: the data behind it, a counter text and another text like it. Open and close them whenever you like."} As you read, <b>tap sentences</b> to highlight them and tag the part of the argument and the decision they matter for. ${SOLO ? "Your highlights are collected in the notes below and next to the questions on the Decisions page." : `Then tell ${pair() ? "your partner" : "your group"} what you found: they can't see your papers.`}</p>
       ${r.characters.map(c => sourceHTML(c)).join("")}
+      ${wsOtherSourcesHTML(r)}
       <section class="nb"><h2 id="nbhead" tabindex="-1">${NB_TITLE}<span id="nbcount"></span></h2><p id="nblive" class="small muted" aria-live="polite"></p><div data-nb="inbox"></div></section>`;
     document.querySelectorAll("details.drawer").forEach(d => d.addEventListener("toggle", () => {
       const c = d.dataset.c, o = d.dataset.o;
@@ -2101,7 +2102,7 @@ function tabDecisions(){
         const head = d.group && d.group !== grp ? `<p class="decgroup">${esc(grp = d.group)}</p>` : "";
         return head + `<div class="dec"><h3>${esc(d.title)}</h3>
           ${["A","B"].map(o => `<label class="opt"><input type="radio" name="dec_${d.id}" value="${o}" ${st.decisions[d.id]===o?"checked":""}><span><b>${o}.</b> ${esc(d[o])}</span></label>`).join("")}
-          ${PICKS ? (d.id === ((roleWriting().section || {}).decision) ? `<p class="small" style="margin:8px 0 0"><b>You're writing about this decision.</b> Pick two things for your text${st.decisions[d.id] ? "" : " (choose A or B first)"}:</p>${picksHTML(false)}` : "")
+          ${S.workshop ? "" : PICKS ? (d.id === ((roleWriting().section || {}).decision) ? `<p class="small" style="margin:8px 0 0"><b>You're writing about this decision.</b> Pick two things for your text${st.decisions[d.id] ? "" : " (choose A or B first)"}:</p>${picksHTML(false)}` : "")
           : `<label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
           <textarea id="hw_${d.id}" data-hw="${d.id}">${esc(st.however[d.id]||"")}</textarea>`}</div>`;
       }).join("")}</div>
@@ -2259,17 +2260,30 @@ function tabWorkshop(){
   };
   $("#main").oninput = e => { const t = e.target; if (t.dataset && t.dataset.wsfx !== undefined) { w.fx[t.dataset.wsfx] = t.value; save(); } };
 }
+// The whole set of sources (Andrew, 19 Dec 2026: "after the workshop, the other emails from the other students are
+// added to the research tab so they have the whole set"): in a workshop sim everyone writes the whole section, so
+// once the group has made all its decisions the teammates' papers appear under the student's own. Before that the
+// roles still have to tell each other what they read.
+function wsOtherSourcesHTML(r){
+  if (!S.workshop || !S.workshop.share_sources) return "";
+  const mine = new Set(r.characters.map(c => c.id)), seen = new Set();
+  const others = S.roles.flatMap(x => x.characters).filter(c => !mine.has(c.id) && !seen.has(c.id) && seen.add(c.id));
+  if (!others.length) return "";
+  if (!S.decisions.every(d => st.decisions[d.id])) return `<p class="muted" style="margin-top:18px">When your group has made all its decisions, your teammates' papers will appear here too, so that everyone has the whole set for the writing.</p>`;
+  return `<h2 style="margin-top:22px">Your teammates' papers</h2><p class="muted">Your group has decided, so here is the whole set for your writing.</p>${others.map(c => sourceHTML(c)).join("")}`;
+}
 // On the Write tab: what the group's decisions mean for this part, frames, and the student's repaired sentences.
 function wsWriteHTML(W){
-  const WS = S.workshop, w = wsState(), sec = W.section, F = sec && WS.facts && WS.facts[sec.decision];
-  let facts = "";
-  if (F) {
+  const WS = S.workshop, w = wsState(), sec = W.section;
+  const card = F => {
     const rule = F.rules.find(r => Object.keys(r.when || {}).every(k => st.decisions[k] === r.when[k]));
     const need = [...new Set(F.rules.flatMap(r => Object.keys(r.when || {})))].filter(k => !st.decisions[k]);
-    facts = `<div class="wscard"><h3>What your group did: ${esc(F.part)}</h3>${need.length && !(rule && !Object.keys(rule.when || {}).length)
-      ? `<p class="small">This depends on what your group decides. Go to the Decisions tab first (${need.map(k => "Decision " + k.replace(/\D/g, "")).join(", ")}).</p>`
-      : rule ? `<p class="small" style="margin:0 0 4px">${esc(F.says)}</p><ul>${rule.facts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}</div>`;
-  }
+    return `<div class="wscard"><h3>${esc(F.part)}</h3>${rule && (!need.length || !Object.keys(rule.when || {}).length)
+      ? `${F.says ? `<p class="small" style="margin:0 0 4px">${esc(F.says)}</p>` : ""}<ul>${rule.facts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+      : `<p class="small">This depends on what your group decides. Go to the Decisions tab first (${need.map(k => "Decision " + k.replace(/\D/g, "")).join(", ")}).</p>`}</div>`;
+  };
+  const keys = !WS.facts ? [] : sec ? [sec.decision].filter(k => WS.facts[k]) : Object.keys(WS.facts);
+  const facts = keys.length ? `<h3 style="margin:14px 0 4px">What your group did</h3>${WS.facts_intro ? `<p class="small muted" style="margin:0 0 8px">${esc(WS.facts_intro)}</p>` : ""}${keys.map(k => card(WS.facts[k])).join("")}` : "";
   const mine = Object.keys(w.fx).map(k => (w.fx[k] || "").trim()).filter(Boolean);
   const ins = t => `<button type="button" class="wsins" data-wsins="${esc(t)}" title="Add to my text">${esc(t)}</button>`;
   return `${facts}
