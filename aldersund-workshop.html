@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Aldersund: the method workshop (mock-up)</title>
+<link rel="icon" href="favicon.ico">
+<style>
+:root{--ink:#1D2733;--ink-2:#4A5562;--paper:#FBFBF8;--panel:#ECEFF3;--line:#D4D9E1;--pine:#2C5282;--pine-2:#1F3A5F;--amber:#C98A1B;--amber-bg:#FBF1DC;--ok:#2F6B4F;--ok-bg:#E4F1EA;--warn:#9B2C2C;--warn-bg:#F8E7E7;
+--serif:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5}
+header{background:var(--pine-2);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:1.15rem;font-weight:700}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.85}
+.mock{background:var(--amber-bg);border-bottom:1px solid #E9D5A3;padding:8px 20px;font-size:.85rem;color:#5C4208}
+nav{display:flex;gap:6px;padding:10px 20px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+nav button{font:inherit;font-size:.9rem;padding:.45em .9em;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
+nav button.on{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600}
+nav button .n{display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--panel);color:var(--ink);text-align:center;font-size:.8em;margin-right:.4em;font-weight:700}
+nav button.on .n{background:#fff;color:var(--pine)}
+main{max-width:900px;margin:0 auto;padding:20px}
+h2{font-size:1.35rem;margin:.2em 0 .3em}
+.lede{color:var(--ink-2);margin:0 0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.card h3{margin:0 0 8px;font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
+.prose{font-family:var(--serif);font-size:1.08rem;line-height:1.6}
+.sent{padding:10px 0;border-top:1px solid var(--line)}
+.sent:first-of-type{border-top:0}
+.sent p{margin:0 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:.85rem;padding:.3em .7em;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}
+.chip.on{background:var(--pine);border-color:var(--pine);color:#fff}
+.chip.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.chip.wrong{background:var(--warn-bg);border-color:var(--warn);color:var(--warn);text-decoration:line-through}
+.why{margin:8px 0 0;padding:8px 12px;border-radius:7px;font-size:.92rem;background:var(--panel)}
+.why.good{background:var(--ok-bg)} .why.bad{background:var(--warn-bg)}
+.btn{font:inherit;font-weight:600;padding:.6em 1.2em;border-radius:8px;border:0;background:var(--pine);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--pine);border:1px solid var(--pine)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:inherit;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:9px;background:#fff;cursor:pointer;font-family:var(--serif);font-size:1.02rem;line-height:1.5;color:var(--ink)}
+.opt b{display:block;font-family:var(--sans);font-size:.75rem;color:var(--ink-2);margin-bottom:3px}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)} .opt.wrong{border-color:var(--warn);background:var(--warn-bg)}
+.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:0;padding:0;list-style:none;font-size:.93rem}
+.moves li{background:var(--panel);border-radius:7px;padding:7px 10px}
+.moves b{color:var(--pine-2)}
+textarea{width:100%;font-family:var(--serif);font-size:1.05rem;line-height:1.55;padding:10px 12px;border:1px solid var(--line);border-radius:8px;resize:vertical;color:var(--ink);background:#fff}
+textarea.small{min-height:64px} textarea.big{min-height:210px}
+details{margin-top:8px} summary{cursor:pointer;color:var(--pine);font-size:.92rem;font-weight:600}
+.facts{margin:0;padding-left:1.2em} .facts li{margin:.2em 0}
+.check label{display:flex;gap:8px;align-items:flex-start;margin:.35em 0;font-size:.95rem}
+.count{font-size:.9rem;color:var(--ink-2)}
+.score{font-weight:700}
+.roles{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+@media (max-width:640px){.pair{grid-template-columns:1fr} body{font-size:16px}}
+</style></head><body>
+<header><h1>Aldersund: the method workshop</h1><p>Dr Calloway's thesis seminar · week 5 · the second half of the session</p></header>
+<div class="mock"><b>Mock-up for Andrew (19 Dec 2026).</b> First half: a shorter version of the Aldersund sim (the group decides whom to ask and how to show the flags). Second half: this page. In a real version it would be a tab inside the sim and the paragraph would be handed in there.</div>
+<nav id="nav"></nav>
+<main id="main"></main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let st = {step: 0, m: {}, mChecked: false, p: {}, f: {}, fx: {}, role: "A", text: {}, ticks: {}};
+try { const s = JSON.parse(sessionStorage.getItem("aldw") || "null"); if (s) st = Object.assign(st, s); } catch (e) {}
+const save = () => { try { sessionStorage.setItem("aldw", JSON.stringify(st)); } catch (e) {} };
+
+const STEPS = ["Read a method", "Hear the style", "Repair a draft", "Write yours"];
+const MOVES = [
+  ["design", "Design", "what kind of study it was, where and when"],
+  ["sample", "Sample", "who was asked, how they were chosen, how many answered"],
+  ["instrument", "Instrument", "what people were shown and asked"],
+  ["procedure", "Procedure", "what was done, in what order"],
+  ["analysis", "Analysis", "what was done with the answers"],
+  ["reason", "Reason or limit", "why it was done that way, or what to bear in mind"],
+];
+// A model method section from a DIFFERENT study, so that nothing can be copied into the students' own.
+const MODEL = [
+  ["The study was a postal survey of adult residents of Karlshavn, carried out in March 2026.", "design", "It names the kind of study, the place and the date. A method often opens with one sentence like this."],
+  ["A random sample of 600 adults was drawn from the municipal population register.", "sample", "Who was asked and how they were chosen: at random, from a named list."],
+  ["Each selected resident was sent a letter containing a one-page questionnaire and a reply envelope, and a reminder was posted after ten days.", "procedure", "What was done, in order. You could follow this like a recipe."],
+  ["In total, 264 questionnaires were returned, a response rate of 44 per cent.", "sample", "Still the sample: how many of those asked actually answered. Count first, then percentage."],
+  ["The questionnaire showed the three proposed names for the bridge in an order that was varied at random between respondents, with no description.", "instrument", "What people saw. Enough detail to print the same questionnaire again."],
+  ["Respondents were asked to rate each name on a five-point scale and then to choose one.", "instrument", "What people were asked to do with it."],
+  ["The order was varied so that no name would benefit from being listed first.", "reason", "One short reason, with 'so that'. A method explains a choice in a clause; it does not argue for it."],
+  ["Mean ratings were calculated for each name, together with the share of first choices and a margin of error of six percentage points.", "analysis", "What happened to the answers afterwards."],
+  ["Respondents aged 60 or over were over-represented (38 per cent, against 27 per cent of adults), which should be borne in mind when the results are read.", "reason", "A limit, stated plainly and without apology."],
+];
+const PAIRS = [
+  ["We picked 400 people at random and wrote to them.",
+   "A random sample of 400 adults was drawn from the population register, and each was sent a letter.", 1,
+   "In a method, what was done matters more than who did it, so the action becomes the subject (was drawn, was sent). The second version also says where the names came from."],
+  ["The card will show the three flags without names.",
+   "The card showed the three flags without names.", 1,
+   "A plan looks forward (will show). A method section in a finished paper reports what was done, in the past tense."],
+  ["In total, 168 questionnaires were returned (42 per cent).",
+   "Happily, an impressive 42 per cent of residents took the trouble to reply.", 0,
+   "The count, then the percentage, and no feelings. 'Happily' and 'impressive' are the writer's opinion; the reader will judge the figure."],
+  ["The flags were shown in random order.",
+   "The flags were shown in one of six orders, chosen at random for each respondent, so that no design benefited from being listed first.", 1,
+   "Both are in the past passive, but only the second could be repeated: how many orders, chosen how, and why. One reason in a 'so that' clause is enough."],
+  ["An open online poll was not used, because voters in such a poll select themselves.",
+   "It is obvious that an online poll is a terrible way to find out what residents think, which is why we rejected it.", 0,
+   "A method may give a reason for a choice. It does not attack the alternative: the argument belongs in the literature review or the discussion."],
+];
+const PROBLEMS = [["vague", "Too vague to repeat"], ["tense", "Wrong tense"], ["chatty", "Too personal or chatty"], ["opinion", "Opinion, not method"], ["fine", "Nothing wrong"]];
+const DRAFT = [
+  ["For our study we basically just decided to ask normal people from the town which flag they like.", "chatty",
+   "'We basically just decided' and 'normal people' are how you would say it to a friend.",
+   "A postal survey of adult residents of Aldersund was carried out in order to establish which of the three shortlisted flags they preferred."],
+  ["Some residents were chosen and contacted.", "vague",
+   "It is passive and past, and still tells us nothing: how many, chosen how, contacted how?",
+   "A random sample of 400 adults was drawn from the population register, and each was sent a letter."],
+  ["The letter contains a card that shows the three flags.", "tense",
+   "The survey is finished, so the method reports it in the past. It is also thin: how were the flags shown?",
+   "The letter contained a card showing the three designs without names or explanations, in one of six orders chosen at random."],
+  ["Respondents were asked to rate each design from 1 to 5 and then to choose one.", "fine",
+   "Past, passive, exact. Someone could do the same tomorrow.", ""],
+  ["The online poll was a disaster, so obviously we could not use it.", "opinion",
+   "'A disaster' and 'obviously' are verdicts. A method gives the reason in a clause and moves on.",
+   "The city's online poll was not used, since voters selected themselves and could vote more than once."],
+  ["After a while we sent another letter to people.", "vague",
+   "After how long, and to whom? (It is also personal: 'we sent'.)",
+   "A reminder was sent after ten days to those who had not replied."],
+];
+const ROLES = {
+  A: ["The sample", "who was asked, how they were chosen, and how many answered",
+      ["400 adults, drawn at random from Aldersund's population register (68,000 adults)", "168 replied: 42 per cent", "Margin of error: about 8 percentage points", "Respondents aged 60 or over: 35 per cent (29 per cent of the city's adults)", "The city's online poll (14,200 votes) was not used: open link, repeat votes possible"]],
+  B: ["The questionnaire", "what people were shown, and what they were asked to do",
+      ["One card: the three designs, no names, no explanations", "Six possible orders, one chosen at random for each person", "Each design rated from 1 (dislike very much) to 5 (like very much); then one chosen", "One open question: \"Why did you choose this one?\"", "Reason for the changing order: the first design in a list is chosen more often"]],
+  C: ["The procedure", "what was done, in order, from the pilot to the last reply",
+      ["Pilot: the card was tried on 20 residents in the last week of October; the labels on the scale were changed afterwards", "Letters posted on 4 November 2026, with a reply envelope", "One reminder after ten days, to those who had not replied", "Replies accepted until 30 November", "Open answers sorted into five kinds of reason by two members of the group, separately, and compared"]],
+};
+
+function nav() {
+  $("#nav").innerHTML = STEPS.map((t, i) => `<button class="${st.step === i ? "on" : ""}" data-step="${i}"><span class="n">${i + 1}</span>${t}</button>`).join("");
+}
+const movesHTML = () => `<ul class="moves">${MOVES.map(m => `<li><b>${m[1]}:</b> ${m[2]}</li>`).join("")}</ul>`;
+
+function step0() {
+  const done = MODEL.filter((_, i) => st.m[i]).length;
+  const right = MODEL.filter((s, i) => st.m[i] === s[1]).length;
+  return `<h2>1. Read a method section</h2>
+  <p class="lede">This is the method of another study: a town choosing a name for a bridge. A method section is built from a few moves. Decide which move each sentence makes, then check.</p>
+  <div class="card"><h3>The moves of a method</h3>${movesHTML()}</div>
+  <div class="card"><h3>The method section</h3>
+  ${MODEL.map((s, i) => `<div class="sent"><p class="prose">${esc(s[0])}</p><div class="chips">${MOVES.map(m => {
+      let c = st.m[i] === m[0] ? " on" : "";
+      if (st.mChecked) c = m[0] === s[1] ? " right" : st.m[i] === m[0] ? " wrong" : "";
+      return `<button class="chip${c}" data-m="${i}" data-v="${m[0]}">${m[1]}</button>`; }).join("")}</div>
+      ${st.mChecked ? `<p class="why ${st.m[i] === s[1] ? "good" : "bad"}">${esc(s[2])}</p>` : ""}</div>`).join("")}
+  <div class="row">${st.mChecked
+      ? `<span class="score">${right} of ${MODEL.length}</span><button class="btn ghost" data-act="mreset">Try again</button><button class="btn" data-step="1">Next: hear the style</button>`
+      : `<button class="btn" data-act="mcheck" ${done < MODEL.length ? "disabled style='opacity:.5'" : ""}>Check</button><span class="count">${done} of ${MODEL.length} chosen</span>`}</div></div>
+  ${st.mChecked ? `<div class="card"><h3>Talk about it</h3><p style="margin:0">In what order do the moves come? Which move takes the most sentences? Where does the writer give an opinion?</p></div>` : ""}`;
+}
+function step1() {
+  const n = PAIRS.filter((_, i) => st.p[i] !== undefined).length;
+  return `<h2>2. Hear the style</h2>
+  <p class="lede">Each pair says the same thing. Which sentence belongs in the method section of a finished paper?</p>
+  ${PAIRS.map((p, i) => { const a = st.p[i]; return `<div class="card"><h3>Pair ${i + 1}</h3><div class="pair">${[0, 1].map(k => {
+      let c = ""; if (a !== undefined) c = k === p[2] ? " right" : a === k ? " wrong" : "";
+      return `<button class="opt${c}" data-p="${i}" data-k="${k}"><b>${"AB"[k]}</b>${esc(p[k])}</button>`; }).join("")}</div>
+      ${a !== undefined ? `<p class="why ${a === p[2] ? "good" : "bad"}">${esc(p[3])}</p>` : ""}</div>`; }).join("")}
+  ${n === PAIRS.length ? `<div class="card"><h3>So, the style of a method</h3><ul class="facts"><li><b>Past tense:</b> it reports what was done.</li><li><b>Passive where the doer does not matter:</b> <i>a sample was drawn</i>, not <i>we drew</i>.</li><li><b>Exact:</b> numbers, dates, orders, so that someone could repeat it.</li><li><b>No opinions:</b> no <i>happily</i>, <i>obviously</i>, <i>a disaster</i>.</li><li><b>A reason in a clause:</b> <i>so that…</i>, <i>since…</i>, <i>in order to…</i>, and then on.</li></ul><div class="row"><button class="btn" data-step="2">Next: repair a draft</button></div></div>` : ""}`;
+}
+function step2() {
+  return `<h2>3. Repair a draft</h2>
+  <p class="lede">Another group wrote this method for the Aldersund survey. Their facts are right. For each sentence, say what is wrong with it (if anything), then write it again in the style of a method.</p>
+  ${DRAFT.map((d, i) => { const a = st.f[i]; return `<div class="card"><h3>Sentence ${i + 1}</h3><p class="prose" style="margin:0 0 8px">${esc(d[0])}</p>
+    <div class="chips">${PROBLEMS.map(p => { let c = ""; if (a) c = p[0] === d[1] ? " right" : a === p[0] ? " wrong" : ""; return `<button class="chip${c}" data-f="${i}" data-v="${p[0]}">${p[1]}</button>`; }).join("")}</div>
+    ${a ? `<p class="why ${a === d[1] ? "good" : "bad"}">${esc(d[2])}</p>` : ""}
+    ${a && d[3] ? `<textarea class="small" data-fx="${i}" placeholder="Your version…" style="margin-top:8px">${esc(st.fx[i] || "")}</textarea><details><summary>One possible version</summary><p class="prose" style="margin:6px 0 0">${esc(d[3])}</p></details>` : ""}</div>`; }).join("")}
+  <div class="row"><button class="btn" data-step="3">Next: write yours</button></div>`;
+}
+const words = t => (t.trim().match(/\S+/g) || []).length;
+function step3() {
+  const r = ROLES[st.role], t = st.text[st.role] || "";
+  const CHECK = ["It is in the past tense.", "The action is the subject where the doer does not matter (was drawn, were sent).", "Every number, date and order is exact.", "Someone could repeat this part of the study from my paragraph alone.", "There are no opinions and no adjectives that praise or blame.", "A choice is explained in a clause (so that, since, in order to), not argued."];
+  return `<h2>4. Write your part of the method</h2>
+  <p class="lede">It is January. Your group's survey is finished and the thesis is being written. Each of you writes one part of the method section (about 90 words); together they make the whole section.</p>
+  <div class="roles">${Object.keys(ROLES).map(k => `<button class="chip${st.role === k ? " on" : ""}" data-role="${k}">Role ${k}: ${ROLES[k][0]}</button>`).join("")}</div>
+  <div class="card"><h3>What your group did (Role ${st.role}: ${r[0]})</h3><p style="margin:0 0 6px">Your part says <b>${r[1]}</b>.</p><ul class="facts">${r[2].map(f => `<li>${esc(f)}</li>`).join("")}</ul></div>
+  <div class="card"><h3>Your paragraph</h3><textarea class="big" id="mine" placeholder="A random sample of…">${esc(t)}</textarea>
+    <div class="row"><span class="count" id="wc">${words(t)} words</span><button class="btn ghost" data-act="copy">Copy my paragraph</button><span class="count" id="copied"></span></div></div>
+  <div class="card check"><h3>Before you hand it in</h3>${CHECK.map((c, i) => `<label><input type="checkbox" data-tick="${i}" ${st.ticks[st.role + i] ? "checked" : ""}><span>${c}</span></label>`).join("")}</div>
+  <div class="card"><h3>Then, as a group</h3><p style="margin:0">Put the three parts together in the order a reader needs. Does a number appear twice? Does anything change tense between one part and the next? Could Dr Calloway repeat your study?</p></div>`;
+}
+function render(keep) {
+  const y = window.scrollY;
+  nav(); $("#main").innerHTML = [step0, step1, step2, step3][st.step](); save();
+  if (keep) window.scrollTo(0, y); else window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.step !== undefined) { st.step = +d.step; return render(false); }
+  if (d.m !== undefined && !st.mChecked) { st.m[d.m] = d.v; return render(true); }
+  if (d.act === "mcheck" && !b.disabled) { st.mChecked = true; return render(true); }
+  if (d.act === "mreset") { st.m = {}; st.mChecked = false; return render(false); }
+  if (d.p !== undefined && st.p[d.p] === undefined) { st.p[d.p] = +d.k; return render(true); }
+  if (d.f !== undefined && !st.f[d.f]) { st.f[d.f] = d.v; return render(true); }
+  if (d.role) { st.role = d.role; return render(true); }
+  if (d.act === "copy") { const t = $("#mine").value; const done = () => { $("#copied").textContent = "Copied."; };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => {}); else { $("#mine").select(); try { document.execCommand("copy"); done(); } catch (x) {} } }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "mine") { st.text[st.role] = t.value; $("#wc").textContent = words(t.value) + " words"; save(); }
+  if (t.dataset.fx !== undefined) { st.fx[t.dataset.fx] = t.value; save(); }
+  if (t.dataset.tick !== undefined) { st.ticks[st.role + t.dataset.tick] = t.checked; save(); }
+});
+render(false);
+</script></body></html>
