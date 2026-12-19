@@ -46,6 +46,13 @@ button,select,textarea,input{font:inherit;color:inherit}
 .tabs::-webkit-scrollbar{display:none}
 .tab{border:0;background:none;padding:10px 12px;border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer;color:var(--ink-2)}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--pine);font-weight:600}
+.tab .dot.new{background:#D92D20;width:9px;height:9px;box-shadow:0 0 0 2px #fff}
+.wsnote{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--pine-2);color:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28);display:flex;gap:12px;align-items:center;width:min(480px,calc(100vw - 24px));box-sizing:border-box}
+.wsnote p{margin:0;flex:1;font-size:.95rem;line-height:1.35}
+.wsnote b{display:block}
+.wsnote button{border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font:inherit;font-weight:600;white-space:nowrap}
+.wsnote .go{background:#fff;color:var(--pine-2)}
+.wsnote .x{background:none;color:#fff;font-weight:400;padding:8px 6px}
 .tab .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--amber);margin-left:6px;vertical-align:middle}
 
 main.wrap{padding-top:24px;padding-bottom:64px}
@@ -1283,6 +1290,7 @@ function render(){
   const HO = st.handover, tabs = TABS.filter(([k]) => !(HO && k === "submit"));   // no submitting from a hand-over tab
   if (!tabs.some(([k]) => k === st.tab)) st.tab = "context";
   hlDescs();
+  wsShareCheck();
   const r = role();
   const hoName = HO ? (HO.from || "A teammate") : "";
   document.title = HO ? `${hoName}'s work · ${S.title}` : S.title;
@@ -1291,7 +1299,7 @@ function render(){
   const oldTabs = document.querySelector(".tabs"), tabScroll = oldTabs ? oldTabs.scrollLeft : 0;   // the tab strip scrolls on small screens
   $("#app").innerHTML = `
   <header class="bar">${topBar(SPEAK ? `Speaking exam · ${r.id}: ${roleName(r)}` : EXAM ? "Written exam" : SOLO ? "On your own" : (HO ? "Hand-over: " + hoName + " · " : "") + (r.dept ? r.label + " · " + r.dept : r.label))}
-    <div class="wrap"><nav class="tabs" role="tablist">${tabs.map(([k,l]) => `<button type="button" class="tab" role="tab" data-tab="${k}" aria-selected="${st.tab===k}">${l}${k==="inbox"&&pending?`<span class="dot" title="${pending} choice(s) still open"></span>`:""}</button>`).join("")}</nav></div></header>
+    <div class="wrap"><nav class="tabs" role="tablist">${tabs.map(([k,l]) => `<button type="button" class="tab" role="tab" data-tab="${k}" aria-selected="${st.tab===k}">${l}${k==="inbox"&&pending?`<span class="dot" title="${pending} choice(s) still open"></span>`:""}${k==="inbox"&&st.wsNew?`<span class="dot new" title="New: your teammates' papers"></span>`:""}</button>`).join("")}</nav></div></header>
   ${HO ? `<div class="wrap"><div class="handbanner"><b>Hand-over from ${esc(hoName)}</b> (${esc(roleName(r))})${handoverWhen(HO.made) ? ", saved " + esc(handoverWhen(HO.made)) : ""}.
     This tab shows their ${AE2 ? "papers" : "emails"}, what they chose and their highlights. Use it to tell your group what they found.
     Their own writing isn't included. You can't submit from this tab, and changes here don't count.${HO.older ? " The simulation has been updated since they saved this, so some highlights may be missing." : ""}</div></div>` : ""}
@@ -1308,6 +1316,7 @@ function render(){
       <button type="button" class="btn" id="hoGo">Download hand-over file</button>
       <p id="hoDone" class="small ok" aria-live="polite"></p></div>`}</footer>`;
   document.querySelectorAll(".tab").forEach(b => b.onclick = () => { st.tab = b.dataset.tab; save(); render(); window.scrollTo(0,0); });
+  wsShareNote();
   keepTabInView(tabScroll);
   $("#reset").onclick = () => { $("#resetAsk").hidden = false; $("#reset").hidden = true; };
   document.querySelectorAll("[data-trole]").forEach(b => b.onclick = () => {
@@ -2250,7 +2259,7 @@ function tabWorkshop(){
   $("#main").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     const d = b.dataset;
-    if (d.wsgo) { st.tab = d.wsgo; save(); render(); return window.scrollTo(0, 0); }
+    if (d.wsgo) { wsState().done = true; st.tab = d.wsgo; save(); render(); return window.scrollTo(0, 0); }
     if (d.wsstep !== undefined) { w.step = +d.wsstep; return again(false); }
     if (d.wsm !== undefined && !w.checked) { w.m[d.wsm] = d.v; return again(true); }
     if (d.wsact === "check" && !b.disabled) { w.checked = true; return again(true); }
@@ -2264,13 +2273,30 @@ function tabWorkshop(){
 // added to the research tab so they have the whole set"): in a workshop sim everyone writes the whole section, so
 // once the group has made all its decisions the teammates' papers appear under the student's own. Before that the
 // roles still have to tell each other what they read.
+// The teammates' papers are added once the group has decided and the student has finished the workshop (or has gone
+// on to the Write tab). A red dot on Research and a pop-up say so; the dot goes when Research has been opened once
+// (Andrew, 19 Dec 2026).
+function wsShareCheck(){
+  if (!S.workshop || !S.workshop.share_sources || st.handover) return;
+  if (!st.wsShared && S.decisions.every(d => st.decisions[d.id]) && ((st.ws && st.ws.done) || st.tab === "submit")) { st.wsShared = true; st.wsNew = st.tab !== "inbox"; st.wsPop = st.wsNew; save(); }
+  if (st.wsNew && st.tab === "inbox") { st.wsNew = false; st.wsPop = false; save(); }
+}
+function wsShareNote(){
+  const old = document.querySelector(".wsnote"); if (old) old.remove();
+  if (!st.wsPop) return;
+  const d = document.createElement("div"); d.className = "wsnote"; d.setAttribute("role", "status");
+  d.innerHTML = `<p><b>New on the Research tab</b>Your teammates' papers have been added, so you have the whole set for your writing.</p><button type="button" class="go">Open Research</button><button type="button" class="x" aria-label="Close">✕</button>`;
+  d.querySelector(".go").onclick = () => { st.tab = "inbox"; save(); render(); window.scrollTo(0, 0); };
+  d.querySelector(".x").onclick = () => { st.wsPop = false; save(); d.remove(); };
+  document.body.appendChild(d);
+}
 function wsOtherSourcesHTML(r){
   if (!S.workshop || !S.workshop.share_sources) return "";
   const mine = new Set(r.characters.map(c => c.id)), seen = new Set();
   const others = S.roles.flatMap(x => x.characters).filter(c => !mine.has(c.id) && !seen.has(c.id) && seen.add(c.id));
   if (!others.length) return "";
-  if (!S.decisions.every(d => st.decisions[d.id])) return `<p class="muted" style="margin-top:18px">When your group has made all its decisions, your teammates' papers will appear here too, so that everyone has the whole set for the writing.</p>`;
-  return `<h2 style="margin-top:22px">Your teammates' papers</h2><p class="muted">Your group has decided, so here is the whole set for your writing.</p>${others.map(c => sourceHTML(c)).join("")}`;
+  if (!st.wsShared) return `<p class="muted" style="margin-top:18px">When your group has made all its decisions and you have finished the workshop, your teammates' papers will appear here too, so that everyone has the whole set for the writing.</p>`;
+  return `<h2 style="margin-top:22px">Your teammates' papers</h2><p class="muted">Here is the whole set for your writing.</p>${others.map(c => sourceHTML(c)).join("")}`;
 }
 // On the Write tab: what the group's decisions mean for this part, frames, and the student's repaired sentences.
 function wsWriteHTML(W){
