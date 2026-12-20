@@ -83,6 +83,14 @@ legend{font-weight:600;margin-bottom:.5rem}
 .wsnav button{font:inherit;font-size:.9rem;padding:.4em .85em;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);cursor:pointer}
 .wsnav button.on{background:var(--pine);border-color:var(--pine);color:#fff;font-weight:600}
 .wsnav button span{display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:var(--panel);color:var(--ink);text-align:center;font-size:.8em;margin-right:.4em;font-weight:700}
+.wsaccs{background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 12px;overflow:hidden}
+.wsacc{border-top:1px solid var(--line)} .wsacc:first-child{border-top:0}
+.wsacc summary{cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;list-style:none}
+.wsacc summary::-webkit-details-marker{display:none}
+.wsacc summary::before{content:"+";font-weight:700;color:var(--pine);width:.8em}
+.wsacc[open] summary::before{content:"\2212"}
+.wsacc summary span{color:var(--ink-2);font-size:.9rem}
+.wsacc ul{margin:0;padding:0 16px 12px 44px} .wsacc p{margin:0;padding:0 16px 12px 36px}
 .wscard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px}
 .wscard h3{margin:0 0 8px;font-family:var(--sans);font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-2)}
 .wscard ul{margin:0;padding-left:1.2em} .wscard p{margin:0 0 6px}
@@ -2177,7 +2185,7 @@ function taskName(W){ return W.addressee ? `${W.label} to ${W.addressee}` : W.la
 function genreHTML(W){
   const G = W.genre, list = x => Array.isArray(x) ? `<ul class="small">${x.map(i => `<li>${esc(i)}</li>`).join("")}</ul>` : `<p class="small">${esc(x)}</p>`;
   const cap = W.label.charAt(0).toUpperCase() + W.label.slice(1);
-  return `<details class="rubric" id="genre" ${st.genreOpen === false ? "" : "open"}><summary>${esc(cap)}: how this kind of text works</summary>
+  return `<details class="rubric" id="genre" ${(S.workshop ? st.genreOpen === true : st.genreOpen !== false) ? "open" : ""}><summary>${G.criteria ? `How your ${esc(W.label)} is judged` : `${esc(cap)}: how this kind of text works`}</summary>
     ${G.purpose ? `<h3>What it is for</h3>${list(G.purpose)}` : ""}
     ${G.structure ? `<h3>How it is usually built</h3>${list(G.structure)}` : ""}
     ${G.strong ? `<h3>What a strong one does</h3>${list(G.strong)}` : ""}<p></p></details>`;
@@ -2312,17 +2320,17 @@ function wsWriteHTML(W){
   const card = F => {
     const rule = F.rules.find(r => Object.keys(r.when || {}).every(k => st.decisions[k] === r.when[k]));
     const need = [...new Set(F.rules.flatMap(r => Object.keys(r.when || {})))].filter(k => !st.decisions[k]);
-    return `<div class="wscard"><h3>${esc(F.part)}</h3>${rule && (!need.length || !Object.keys(rule.when || {}).length)
-      ? `${F.says ? `<p class="small" style="margin:0 0 4px">${esc(F.says)}</p>` : ""}<ul>${rule.facts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
-      : `<p class="small">This depends on what your group decides. Go to the Decisions tab first (${need.map(k => "Decision " + k.replace(/\D/g, "")).join(", ")}).</p>`}</div>`;
+    return `<details class="wsacc"><summary><b>${esc(F.part.charAt(0).toUpperCase() + F.part.slice(1))}</b>${F.says ? `<span>${esc(F.says)}</span>` : ""}</summary>${rule && (!need.length || !Object.keys(rule.when || {}).length)
+      ? `<ul>${rule.facts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+      : `<p class="small">This depends on what your group decides. Go to the Decisions tab first (${need.map(k => "Decision " + k.replace(/\D/g, "")).join(", ")}).</p>`}</details>`;
   };
   const keys = !WS.facts ? [] : sec ? [sec.decision].filter(k => WS.facts[k]) : Object.keys(WS.facts);
-  const facts = keys.length ? `<h3 style="margin:14px 0 4px">${esc(WS.facts_title || "What your group did")}</h3>${WS.facts_intro ? `<p class="small muted" style="margin:0 0 8px">${esc(WS.facts_intro)}</p>` : ""}${keys.map(k => card(WS.facts[k])).join("")}` : "";
+  const facts = keys.length ? `<h3 style="margin:14px 0 4px">${esc(WS.facts_title || "What your group did")}</h3>${WS.facts_intro ? `<p class="small muted" style="margin:0 0 8px">${esc(WS.facts_intro)}</p>` : ""}<div class="wsaccs">${keys.map(k => card(WS.facts[k])).join("")}</div>` : "";
   const mine = Object.keys(w.fx).map(k => (w.fx[k] || "").trim()).filter(Boolean);
   const ins = t => `<button type="button" class="wsins" data-wsins="${esc(t)}" title="Add to my text">${esc(t)}</button>`;
   const todo = WS.share_sources && !st.wsShared ? `<p class="note" style="margin:0 0 12px"><b>Before you write:</b> ${S.decisions.every(d => st.decisions[d.id]) ? "" : "make all your group's decisions and "}do every step of the Workshop tab. Your teammates' papers are then added to your Research tab, so that you have the whole set.</p>` : "";
   return `${todo}${facts}
-    ${WS.frames ? `<details class="rubric" open><summary>Sentence frames (tap one to add it to your text)</summary><div class="wsbank">${WS.frames.map(ins).join("")}</div></details>` : ""}
+    ${WS.frames ? `<details class="rubric"><summary>Sentence frames (tap one to add it to your text)</summary><div class="wsbank">${WS.frames.map(ins).join("")}</div></details>` : ""}
     ${mine.length ? `<details class="rubric"><summary>Your sentences from the workshop (tap one to add it)</summary><div class="wsbank">${mine.map(ins).join("")}</div></details>` : ""}`;
 }
 
@@ -2338,10 +2346,11 @@ function tabSubmit(){
       return d ? `<p class="sectask">You're writing about <b>${esc(d.title)}</b> (you chose ${esc(st.decisions[d.id])}). Only this decision is marked: don't argue the other one (a sentence on how your choice affects it is fine). To change, go back to Decisions.</p>`
                : `<p class="sectask">First choose <b>ONE</b> of the ${num(S.decisions.length)} decisions on the Decisions tab: your ${esc(W.label)} is about that one only.</p>`; })() : ""}
     ${W.section ? `<p class="sectask">${wordGuide(W)} ${sectionTaskHTML(W.section)}</p><p class="small muted">Your own inbox has what you need for a good section. For a better one, listen to your ${pair() ? "partner" : "team"}: a fact or an objection from ${pair() ? "your partner's" : "a teammate's"} contacts, or a link to what the ${pair() ? "two of you" : "team"} decided elsewhere, takes it higher.</p>`
+      : S.workshop && W.short ? `<p>${wordGuide(W)} ${esc(W.short)}</p>`   // a workshop sim: one short task, everything else folded away below (Andrew, 20 Dec 2026: "a lot of text - that could be really off putting")
       : `<p>${wordGuide(W)} Your ${esc(W.label)} should:</p>
     <ul>${W.instructions.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`}
-    ${W.reader ? `<p><b>Your reader:</b> ${esc(W.reader)}</p>` : ""}
-    ${W.brief ? `<ul style="padding:10px 14px 10px 30px;border-left:4px solid var(--pine);background:#fff;border-radius:6px;margin:10px 0">
+    ${W.reader && !(S.workshop && W.short) ? `<p><b>Your reader:</b> ${esc(W.reader)}</p>` : ""}
+    ${W.brief && !(S.workshop && W.short) ? `<ul style="padding:10px 14px 10px 30px;border-left:4px solid var(--pine);background:#fff;border-radius:6px;margin:10px 0">
         <li><b>Who you're writing to:</b> ${esc(W.brief.who)}</li>
         <li><b>What they care about:</b> ${esc(W.brief.cares)}</li>
         <li><b>What your text has to do:</b> ${esc(W.brief.purpose)}</li></ul>` : ""}   ${""/* the brief (Andrew, 16-17 Dec 2026): who, what they care about, what the text is for; no lean, no instructions on how to write it */}
