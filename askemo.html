@@ -2317,7 +2317,7 @@ function wsWriteHTML(W){
       : `<p class="small">This depends on what your group decides. Go to the Decisions tab first (${need.map(k => "Decision " + k.replace(/\D/g, "")).join(", ")}).</p>`}</div>`;
   };
   const keys = !WS.facts ? [] : sec ? [sec.decision].filter(k => WS.facts[k]) : Object.keys(WS.facts);
-  const facts = keys.length ? `<h3 style="margin:14px 0 4px">What your group did</h3>${WS.facts_intro ? `<p class="small muted" style="margin:0 0 8px">${esc(WS.facts_intro)}</p>` : ""}${keys.map(k => card(WS.facts[k])).join("")}` : "";
+  const facts = keys.length ? `<h3 style="margin:14px 0 4px">${esc(WS.facts_title || "What your group did")}</h3>${WS.facts_intro ? `<p class="small muted" style="margin:0 0 8px">${esc(WS.facts_intro)}</p>` : ""}${keys.map(k => card(WS.facts[k])).join("")}` : "";
   const mine = Object.keys(w.fx).map(k => (w.fx[k] || "").trim()).filter(Boolean);
   const ins = t => `<button type="button" class="wsins" data-wsins="${esc(t)}" title="Add to my text">${esc(t)}</button>`;
   const todo = WS.share_sources && !st.wsShared ? `<p class="note" style="margin:0 0 12px"><b>Before you write:</b> ${S.decisions.every(d => st.decisions[d.id]) ? "" : "make all your group's decisions and "}do every step of the Workshop tab. Your teammates' papers are then added to your Research tab, so that you have the whole set.</p>` : "";
