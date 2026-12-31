@@ -264,6 +264,7 @@ legend{font-weight:600;margin-bottom:.5rem}
 .nbf label{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
 
 /* listening */
+.qa{margin:0 0 16px}.qa label{display:block;margin-bottom:2px}.qmove{display:block;margin-bottom:6px}.qa textarea.memo.qbox{height:130px;min-height:100px}
 .phone{background:#1d1e22;border-radius:16px;padding:10px;margin:12px auto 16px;max-width:520px}
 .phonebar{display:flex;justify-content:space-between;color:#aaa;font-size:12px;margin:0 4px 8px}
 .phone a.phn{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px;margin-top:6px;color:#f2f2f2;text-decoration:none}
@@ -286,6 +287,7 @@ a.weblink{color:inherit;text-decoration:underline;text-decoration-style:dotted;t
 .tile{position:relative;aspect-ratio:16/9;background:#2b2d31;border-radius:8px;overflow:hidden;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .15s}
 .tile.on{outline-color:#3ecf8e}.tile img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .tile .lab,.callShare .lab{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:5px;font-size:13px}
+.tile .lab{white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}.callGrid.n6 .tile .lab,.callGrid.n8 .tile .lab{font-size:12px}
 .tile .mic{opacity:.35}.tile.on .mic{opacity:1}
 .callShare{display:none;position:relative;margin-bottom:8px}.callShare img{width:100%;border-radius:8px;display:block}
 .call.sharing .callShare{display:block}.call.sharing .callGrid{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column}
@@ -1208,12 +1210,24 @@ function refreshNotebook(){
   if (c) c.textContent = n ? ` (${n})` : "";
 }
 let memoPos = null;   // where Cite inserts: the last cursor position in the memo
+let citeTarget = "memo";   // questions week: the answer box last used
+// Questions week (31 Dec 2026): the answers are compiled into st.memo (number, question, answer), so the hand-in,
+// the check code and the PDF stay as they are. Only answered questions go in.
+function qaCompile(){
+  const W = roleWriting(); if (!W.questions) return;
+  st.qa = st.qa || {};
+  st.memo = W.questions.map((q, i) => (st.qa[q.id] || "").trim() ? `${i + 1}. ${q.q}\n${st.qa[q.id].trim()}` : "").filter(Boolean).join("\n\n");
+}
+function answerWords(){   // what counts towards "your text is very short": the answers only, not the questions
+  const W = roleWriting();
+  return W.questions ? W.questions.reduce((n, q) => n + words((st.qa || {})[q.id] || ""), 0) : words(st.memo || "");
+}
 function insertCite(cite){
-  const m = document.getElementById("memo"); if (!m) return;
+  const m = document.getElementById(citeTarget) || document.getElementById("memo"); if (!m) return;
   const v = m.value, pos = memoPos == null ? v.length : Math.min(memoPos, v.length);
   const before = v.slice(0, pos), after = v.slice(pos);
   const ins = (before && !/[\s(]$/.test(before) ? " " : "") + cite;
-  m.value = before + ins + after; st.memo = m.value; save();
+  m.value = before + ins + after; if (m.id === "memo") st.memo = m.value; save();
   memoPos = pos + ins.length; m.focus(); m.setSelectionRange(memoPos, memoPos);
   m.dispatchEvent(new Event("input"));
 }
@@ -2466,6 +2480,7 @@ function tabSubmit(){
       return d ? `<p class="sectask">You're writing about <b>${esc(d.title)}</b> (you chose ${esc(st.decisions[d.id])}). Only this decision is marked: don't argue the other one (a sentence on how your choice affects it is fine). To change, go back to Decisions.</p>`
                : `<p class="sectask">First choose <b>ONE</b> of the ${num(S.decisions.length)} decisions on the Decisions tab: your ${esc(W.label)} is about that one only.</p>`; })() : ""}
     ${W.section ? `<p class="sectask">${wordGuide(W)} ${sectionTaskHTML(W.section)}</p><p class="small muted">Your own inbox has what you need for a good section. For a better one, listen to your ${pair() ? "partner" : "team"}: a fact or an objection from ${pair() ? "your partner's" : "a teammate's"} contacts, or a link to what the ${pair() ? "two of you" : "team"} decided elsewhere, takes it higher.</p>`
+      : W.questions ? `<p>${esc(W.intro || "Answer the questions.")}</p>`
       : S.workshop && W.short ? `<p>${wordGuide(W)} ${esc(W.short)}</p>`   // a workshop sim: one short task, everything else folded away below (Andrew, 20 Dec 2026: "a lot of text - that could be really off putting")
       : `<p>${wordGuide(W)} Your ${esc(W.label)} should:</p>
     <ul>${W.instructions.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`}
@@ -2477,14 +2492,18 @@ function tabSubmit(){
     ${PICKS && W.section && !S.workshop ? `<p class="small" style="margin:10px 0 0"><b>Your picks for this text:</b></p>${picksHTML(true)}` : ""}
     ${S.workshop ? wsWriteHTML(W) : ""}
     ${W.genre ? genreHTML(W) : ""}
-    ${S.rubric && !S.workshop ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${esc(W.label)}</summary>
+    ${S.rubric && !S.workshop ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${W.questions ? "answer" : esc(W.label)}</summary>
       <p class="small">The eight argument moves. Your feedback and your exam grade come from which ones you make, and how well. ${W.section ? (pair() ? "In your section: your own inbox is good, your partner's information is better, the best the two of you had is best." : "In your section: your own inbox is good, your team's information is better, the best your team had is best.") : "Your own reasoning is good, a source from the texts is better, the best source in the texts is best."}</p>
       ${S.rubric.map(c => `<h3>${c.colour ? `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${esc(c.colour)};margin-right:6px"></span>` : ""}${esc(c.name)}${c.core === false ? ` <span class="small muted">(an extra)</span>` : ""}</h3><p class="aim small">${esc(c.aim)}</p><ul class="small">${((W.section && c.look_for_section) || c.look_for).map(x => pair() ? x.replace(/a teammate's/g, "your partner's").replace(/teammate/g, "partner").replace(/The team's/g, "The pair's").replace(/the team/g, "the two of you") : x).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
       ${S.referencing ? `<h3>${esc(S.referencing.name)} <span class="small muted">(academic writing)</span></h3><p class="aim small">${esc(S.referencing.aim)}</p>` : ""}
       <p class="small muted">Practise them in Write It Well: extras.simlearn.online/exam-writing/. The extras can make up for a gap elsewhere, and the order doesn't matter. Keep to the word guide: one precise sentence can be enough for a move, and a longer text isn't better for being longer.</p></details>` : ""}
     <div class="writegrid"><div>
-      <textarea class="memo" id="memo" placeholder="Write here. Your text is kept in this tab until you close it.">${esc(st.memo)}</textarea>
-      <div class="count" id="count"></div></div>
+      ${W.questions ? W.questions.map((q, i) => `<div class="qa"><label for="q_${esc(q.id)}"><b>${i + 1}. ${esc(q.q)}</b></label>
+        <span class="qmove small muted">${esc(q.move)} · about ${q.words ? q.words.join("–") : "40–80"} words</span>
+        <textarea class="memo qbox" id="q_${esc(q.id)}" data-q="${esc(q.id)}" rows="4" placeholder="Your answer">${esc((st.qa || {})[q.id] || "")}</textarea>
+        <div class="count small" data-qc="${esc(q.id)}"></div></div>`).join("")
+      : `<textarea class="memo" id="memo" placeholder="Write here. Your text is kept in this tab until you close it.">${esc(st.memo)}</textarea>
+      <div class="count" id="count"></div>`}</div>
       <details class="nbpanel" id="nbpanel" ${st.nbClosed ? "" : "open"}><summary id="nbhead">${NB_TITLE}<span id="nbcount"></span></summary><p id="nblive" class="small muted" aria-live="polite"></p><section class="nb" data-nb="submit"></section></details>
     </div>
 
@@ -2499,10 +2518,21 @@ function tabSubmit(){
     <div id="out"></div>
     <div id="ending"></div>
     ${S.model ? `<p class="small muted">A model answer is on the <b>Model answer</b> tab, whenever you want it: before you write, to see what a good text does, or afterwards, to compare.</p>` : ""}`;
-  const memo = $("#memo"), count = () => { const n = words(memo.value); $("#count").textContent = `${n} word${n===1?"":"s"}`; };
-  memo.oninput = () => { st.memo = memo.value; save(); count(); }; count();
-  const keep = () => { memoPos = memo.selectionStart; };
-  ["keyup","click","select","input","blur"].forEach(ev => memo.addEventListener(ev, keep));
+  const memo = $("#memo");
+  if (memo) {
+    const count = () => { const n = words(memo.value); $("#count").textContent = `${n} word${n===1?"":"s"}`; };
+    memo.oninput = () => { st.memo = memo.value; save(); count(); }; count();
+    const keep = () => { memoPos = memo.selectionStart; citeTarget = "memo"; };
+    ["keyup","click","select","input","blur"].forEach(ev => memo.addEventListener(ev, keep));
+  }
+  document.querySelectorAll("textarea.qbox").forEach(b => {   // questions week
+    const id = b.dataset.q, c = document.querySelector(`[data-qc="${id}"]`);
+    const count = () => { const n = words(b.value); c.textContent = `${n} word${n===1?"":"s"}`; };
+    b.oninput = () => { st.qa = st.qa || {}; st.qa[id] = b.value; qaCompile(); save(); count(); $("#out").innerHTML = ""; };
+    const keep = () => { memoPos = b.selectionStart; citeTarget = b.id; };
+    ["keyup","click","select","input","blur"].forEach(ev => b.addEventListener(ev, keep));
+    count();
+  });
   memoPos = null; refreshNotebook();
   $("#nbpanel").ontoggle = e => { st.nbClosed = !e.target.open; save(); };
   const rb = $("#rubric"); if (rb) rb.ontoggle = () => { st.rubricOpen = rb.open; save(); };
@@ -2576,7 +2606,7 @@ function showEnding(){
   if (!box || !E) return;
   if (!st.ending) {
     // only after "Create my submission" has worked (st.handed), with every decision made: never before hand-in
-    const B = S.budget, ready = st.handed && (B ? budgetOK() : S.decisions.every(d => st.decisions[d.id])) && words(st.memo || "") >= 50;
+    const B = S.budget, ready = st.handed && (B ? budgetOK() : S.decisions.every(d => st.decisions[d.id])) && answerWords() >= 50;
     box.innerHTML = ready ? `<div class="consent"><b>What happened next?</b>
       <p class="small">Now that you've handed in, read how the story ends for ${SOLO ? "your" : "your group's"} decisions. You see the ending for the decisions as they are now, and it doesn't change afterwards.</p>
       <button type="button" class="btn" id="endbtn">Show what happened next</button></div>` : "";
@@ -2739,9 +2769,11 @@ function makeSubmission(){
   if (openDec.length) missing.push(B ? `Your group's budget isn't within ${money(B.tolerance)} of ${money(B.target)} yet (Budget).`
                                       : CHOOSE1 ? "Choose ONE decision and tick A or B for it (Decisions): it's the decision you write about."
                                       : `${EXAM || SOLO ? "Your" : "Your group's"} answer is missing for ${openDec.map(d => d.title.split(" — ")[0]).join(", ")} (Decisions).`);
-  if (words(st.memo) < 50) missing.push("Your text is very short — write your " + W.label + " first.");
+  if (W.questions) { const open = W.questions.map((q, i) => words((st.qa || {})[q.id] || "") < 10 ? i + 1 : 0).filter(Boolean);
+    if (open.length && answerWords() >= 50) missing.push(`Not answered yet: question${open.length > 1 ? "s" : ""} ${open.join(", ")}. You can still hand in.`); }
+  if (answerWords() < 50) missing.push("Your text is very short — write your " + W.label + " first.");
   $("#issues").innerHTML = missing.map(m => `<p>${esc(m)}</p>`).join("");
-  if (openDec.length || words(st.memo) < 50) { $("#out").innerHTML = ""; return; }
+  if (openDec.length || answerWords() < 50) { $("#out").innerHTML = ""; return; }
 
   const ai = NO_CONSENT || st.consent ? "yes" : "no";
   const choices = r.characters.map(c => `${c.id}=${(AE2 ? (PRACTICE ? c.offers.map(o => o.id).join("") : (st.opened || {})[c.id]) : st.choices[c.id]) || "-"}`).join(", ");   // ae2: the drawers opened, e.g. "ac"
