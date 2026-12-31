@@ -1245,6 +1245,7 @@ document.addEventListener("click", e => {
   const p = document.getElementById("hlpal");
   const sxb = e.target.closest("[data-simpx]");
   if (sxb) { const box = sxb.closest(".simp"), sp = box && box.previousElementSibling; if (sp && sp.classList.contains("hs")) simpToggle(sp); return; }
+  if (e.target.closest("a[href]")) return;   // a link inside a sentence (the story world's sites): follow it
   const hs = e.target.closest(".hs");
   if (hs) { e.preventDefault(); openPalette(hs); return; }
   if (p && !p.hidden && !e.composedPath().includes(p)) closePalette(false);   // (the palette may have redrawn under the click)
