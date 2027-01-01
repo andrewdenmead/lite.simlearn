@@ -228,6 +228,7 @@ legend{font-weight:600;margin-bottom:.5rem}
 .bud .row .sub{grid-column:1/-1;font-size:.8rem;color:var(--ink-2);text-align:right}
 .total{position:sticky;bottom:0;background:var(--paper);border-top:2px solid var(--pine);padding:10px 0;margin-top:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
 .total .off{color:var(--warn)} .total .on{color:var(--pine)}
+.slidesReady{background:#eef6ee;border:1px solid #9cc3a0;border-radius:10px;padding:12px 14px;margin:14px 0}
 .flash{border:2px solid var(--amber);border-radius:12px;padding:14px 16px;margin-top:22px;background:var(--amber-bg)}
 .flash .prose{white-space:pre-line}
 .cite{font-size:.9rem;color:var(--ink-2);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:12px 0 0}
@@ -263,6 +264,35 @@ legend{font-weight:600;margin-bottom:.5rem}
 .nbf label{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
 
 /* listening */
+.qa{margin:0 0 16px}.qa label{display:block;margin-bottom:2px}.qmove{display:block;margin-bottom:6px}.qa textarea.memo.qbox{height:130px;min-height:100px}
+.phone{background:#1d1e22;border-radius:16px;padding:10px;margin:12px auto 16px;max-width:520px}
+.phonebar{display:flex;justify-content:space-between;color:#aaa;font-size:12px;margin:0 4px 8px}
+.phone a.phn{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.09);border-radius:12px;padding:9px 11px;margin-top:6px;color:#f2f2f2;text-decoration:none}
+.phone a.phn:hover{background:rgba(255,255,255,.15)}
+.phico{flex:0 0 30px;width:30px;letter-spacing:-.5px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff}
+.phico.hb{background:#2f6fd6}.phico.os{background:#d8477e}.phico.web{background:#4a4d55}
+.phtxt{display:flex;flex-direction:column;min-width:0;font-size:14px;line-height:1.35}.phtop{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#bbb}.phtop b{color:#eee;font-weight:600}
+.phwho{font-weight:600;color:#fff}.phbody{color:#ddd;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pstory{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:8px}
+.psp{margin:0}.psp img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block}
+.psp figcaption{margin-top:6px}.pcap{font-style:italic;color:var(--muted,#666);margin:0 0 4px;font-size:.92em}
+.psaid{margin:0;background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:10px;padding:8px 10px;position:relative}
+.psaid::before{content:"";position:absolute;top:-6px;left:18px;width:10px;height:10px;background:inherit;border-left:1px solid var(--line,#ddd);border-top:1px solid var(--line,#ddd);transform:rotate(45deg)}
+.pend{margin:12px 0 0;font-style:italic}
+a.weblink{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+.weblinks{display:block;margin-top:3px}.weblinks a{text-decoration:none}
+.call{background:#1c1d20;border-radius:12px;padding:10px;color:#eee;max-width:920px;margin:12px auto 0}
+.callBar{display:flex;justify-content:space-between;font-size:13px;opacity:.8;margin:0 2px 8px}.callBar span:first-child{color:#ffb0a8}
+.callGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.callGrid.n6{grid-template-columns:repeat(3,minmax(0,1fr))}.callGrid.n8{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{position:relative;aspect-ratio:16/9;background:#2b2d31;border-radius:8px;overflow:hidden;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .15s}
+.tile.on{outline-color:#3ecf8e}.tile img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+.tile .lab,.callShare .lab{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;padding:2px 8px;border-radius:5px;font-size:13px}
+.tile .lab{white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}.callGrid.n6 .tile .lab,.callGrid.n8 .tile .lab{font-size:12px}
+.tile .mic{opacity:.35}.tile.on .mic{opacity:1}
+.callShare{display:none;position:relative;margin-bottom:8px}.callShare img{width:100%;border-radius:8px;display:block}
+.call.sharing .callShare{display:block}.call.sharing .callGrid{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column}
+.call.sharing .tile .lab{font-size:11px;padding:1px 5px}.call.sharing .org{display:none}
+.scene{margin:12px 0;text-align:center}.scene img{max-width:100%;max-height:62vh;border-radius:12px;display:block;margin:0 auto}
 .mcq{margin:14px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .mcq b{display:block;margin-bottom:6px}
 .mcq label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
@@ -434,6 +464,9 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:.85rem;col
 .whogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .whop{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .whop.other{opacity:.62}
+img.zoom{cursor:zoom-in}
+#zoomBox{position:fixed;inset:0;z-index:99;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+#zoomBox figure{margin:0;text-align:center;color:#fff}#zoomBox img{width:min(420px,86vw);aspect-ratio:1;object-fit:cover;border-radius:14px;display:block}#zoomBox figcaption{margin-top:10px;font-weight:600}
 .whoav{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:1.05rem}
 .whotag{display:inline-block;font-size:.78rem;padding:1px 8px;border-radius:99px;background:var(--panel);color:var(--ink-2);font-weight:600}
 .whotag.mine{background:#fdf0d5;color:#8a5a00}.whotag.boss{background:#e3ecf7;color:#2c5282}
@@ -444,6 +477,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:.85rem;col
 .whoov{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
 .whoov div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;min-width:0}
 .whoov div.team{border-color:#2c5282}
+.whoov .whogo{cursor:pointer}.whoov .whogo:hover{background:#f2f5fa}.whoorg{scroll-margin-top:70px}
 .whoov small{display:block;color:var(--ink-2)}
 .whoalso{margin:4px 0 0;padding-left:1.1rem}.whoalso li{margin:3px 0}
 </style>
@@ -919,7 +953,9 @@ function hlSources(){
   if (c.proof) parts.push({cid:"ctx", part:"proof", text:c.proof.text, src:{name:c.proof.label}});
   if (c.constraint) parts.push({cid:"ctx", part:"clock", text:c.constraint, src:{name:"The clock"}});
   const R0 = st.role && role();   // 21 Dec 2026 (story test): each role's own "Where you stand" paragraph
-  if (R0 && R0.story) R0.story.split("\n\n").forEach((p, i) => parts.push({cid:"story", part:"p" + i, text:p, src:{name:"Where you stand"}}));
+  if (R0 && R0.photostory) { R0.photostory.panels.forEach((p, i) => { if (p.cap) parts.push({cid:"story", part:"c" + i, text:p.cap, src:{name:"Where you stand"}}); if (p.said) parts.push({cid:"story", part:"s" + i, text:p.said, src:{name:"Where you stand"}}); });
+    if (R0.photostory.end) parts.push({cid:"story", part:"end", text:R0.photostory.end, src:{name:"Where you stand"}}); }
+  else if (R0 && R0.story) R0.story.split("\n\n").forEach((p, i) => parts.push({cid:"story", part:"p" + i, text:p, src:{name:"Where you stand"}}));
   const ART = EXAM ? EX.article : S.reading && S.reading.article;   // the exam's article, or a sim's Reading tab (GUIDE 2j)
   if (ART) ART.text.split("\n\n").forEach((p, i) => parts.push({cid:"art", part:"p" + i, text:p, src:{name:ART.title}}));
   const r = st.role && role();
@@ -1175,12 +1211,24 @@ function refreshNotebook(){
   if (c) c.textContent = n ? ` (${n})` : "";
 }
 let memoPos = null;   // where Cite inserts: the last cursor position in the memo
+let citeTarget = "memo";   // questions week: the answer box last used
+// Questions week (31 Dec 2026): the answers are compiled into st.memo (number, question, answer), so the hand-in,
+// the check code and the PDF stay as they are. Only answered questions go in.
+function qaCompile(){
+  const W = roleWriting(); if (!W.questions) return;
+  st.qa = st.qa || {};
+  st.memo = W.questions.map((q, i) => (st.qa[q.id] || "").trim() ? `${i + 1}. ${q.q}\n${st.qa[q.id].trim()}` : "").filter(Boolean).join("\n\n");
+}
+function answerWords(){   // what counts towards "your text is very short": the answers only, not the questions
+  const W = roleWriting();
+  return W.questions ? W.questions.reduce((n, q) => n + words((st.qa || {})[q.id] || ""), 0) : words(st.memo || "");
+}
 function insertCite(cite){
-  const m = document.getElementById("memo"); if (!m) return;
+  const m = document.getElementById(citeTarget) || document.getElementById("memo"); if (!m) return;
   const v = m.value, pos = memoPos == null ? v.length : Math.min(memoPos, v.length);
   const before = v.slice(0, pos), after = v.slice(pos);
   const ins = (before && !/[\s(]$/.test(before) ? " " : "") + cite;
-  m.value = before + ins + after; st.memo = m.value; save();
+  m.value = before + ins + after; if (m.id === "memo") st.memo = m.value; save();
   memoPos = pos + ins.length; m.focus(); m.setSelectionRange(memoPos, memoPos);
   m.dispatchEvent(new Event("input"));
 }
@@ -1212,6 +1260,7 @@ document.addEventListener("click", e => {
   const p = document.getElementById("hlpal");
   const sxb = e.target.closest("[data-simpx]");
   if (sxb) { const box = sxb.closest(".simp"), sp = box && box.previousElementSibling; if (sp && sp.classList.contains("hs")) simpToggle(sp); return; }
+  if (e.target.closest("a[href]")) return;   // a link inside a sentence (the story world's sites): follow it
   const hs = e.target.closest(".hs");
   if (hs) { e.preventDefault(); openPalette(hs); return; }
   if (p && !p.hidden && !e.composedPath().includes(p)) closePalette(false);   // (the palette may have redrawn under the click)
@@ -1358,14 +1407,47 @@ function render(){
 }
 
 /* ---------- tabs ---------- */
+/* The phone (31 Dec 2026): notifications from the story's websites, each a link to the post. */
+function phoneHTML(N){
+  const ico = a => a === "HumbleBrag" ? ["hb", "HB"] : a === "Overshare" ? ["os", "◎"] : ["web", "↗"];
+  return `<div class="phone" aria-label="Notifications on your phone"><div class="phonebar"><span>Your phone</span><span>${N.length} new</span></div>
+    ${N.map(n => { const [k, g] = ico(n.app); return `<a class="phn" href="${esc(n.url)}" target="_blank" rel="noopener"><span class="phico ${k}">${g}</span>
+      <span class="phtxt"><span class="phtop"><b>${esc(n.app)}</b><span>${esc(n.when || "")}</span></span>${n.who ? `<span class="phwho">${esc(n.who)} ${esc(n.did || "")}</span>` : ""}<span class="phbody">${esc(n.text)}</span></span></a>`; }).join("")}</div>`;
+}
+/* Where you stand as a photostory (31 Dec 2026): photos from your point of view, the words under them. */
+function photostoryHTML(P){
+  return `<div class="note story"><b>Where you stand</b><div class="pstory">${P.panels.map((p, i) => `<figure class="psp"><img src="${esc(p.img)}" alt="">
+    <figcaption>${p.cap ? `<p class="pcap">${hlHTML(p.cap, "story", "c" + i)}</p>` : ""}${p.said ? `<p class="psaid"><b>${esc(p.who)}</b> “${hlHTML(p.said, "story", "s" + i)}”</p>` : ""}</figcaption></figure>`).join("")}</div>
+    ${P.end ? `<p class="pend prose">${hlHTML(P.end, "story", "end")}</p>` : ""}</div>`;
+}
+/* Links to the story world's websites (31 Dec 2026): the first mention of each person or organisation in the
+   context opens their page (HumbleBrag, the company site) in a new tab. S.web.link: [[words, url], ...]. */
+function linkWeb(root){
+  if (!S.web || !S.web.link || !root) return;
+  const todo = S.web.link.slice();
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => n.parentElement.closest("a,button,label,h2,figcaption") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  for (const node of nodes) {
+    let n = node;
+    for (let k = 0; k < todo.length; k++) {
+      const [word, url] = todo[k], m = new RegExp(`(^|[^A-Za-z])(${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(?![A-Za-z])`).exec(n.nodeValue);
+      if (!m) continue;
+      const at = m.index + m[1].length, rest = n.splitText(at), after = rest.splitText(word.length);
+      const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "weblink"; a.title = `${word}: open their page`;
+      rest.parentNode.replaceChild(a, rest); a.appendChild(rest);
+      todo.splice(k, 1); k = -1; n = after;
+    }
+  }
+}
 function tabContext(){
   const c = S.context;
   $("#main").innerHTML = `
     ${S.image ? `<figure class="hero"><img src="${S.image.src}" alt="${esc(S.image.alt)}"></figure>` : ""}
     ${c.video ? videoHTML(c.video) : ""}
+    ${S.phone && S.phone.length ? phoneHTML(S.phone) : ""}
     ${c.article ? newsHTML(c.article) + `<div class="note"><b>Your task</b><div class="prose">${c.text.split("\n\n").map((p, i) => `<p>${hlHTML(p, "ctx", "p" + i)}</p>`).join("")}</div></div>`
       : `<div class="prose">${c.text.split("\n\n").map((p, i) => `<p>${hlHTML(p, "ctx", "p" + i)}</p>`).join("")}</div>`}
-    ${(st.role && role() && role().story) ? `<div class="note story"><b>Where you stand</b><div class="prose">${role().story.split("\n\n").map((p, i) => `<p>${hlHTML(p, "story", "p" + i)}</p>`).join("")}</div></div>` : ""}
+    ${(st.role && role() && role().photostory) ? photostoryHTML(role().photostory) : (st.role && role() && role().story) ? `<div class="note story"><b>Where you stand</b><div class="prose">${role().story.split("\n\n").map((p, i) => `<p>${hlHTML(p, "story", "p" + i)}</p>`).join("")}</div></div>` : ""}
     ${c.scar ? `<div class="note scar"><b>${esc(c.scar.label)}</b><p class="prose">${hlHTML(c.scar.text, "ctx", "scar")}</p></div>` : ""}
     ${c.proof ? `<div class="note proof"><b>${esc(c.proof.label)}</b><p class="prose">${hlHTML(c.proof.text, "ctx", "proof")}</p></div>` : ""}
     ${c.constraint ? `<div class="note clock"><b>The clock</b><p class="prose">${hlHTML(c.constraint, "ctx", "clock")}</p></div>` : ""}
@@ -1374,6 +1456,7 @@ function tabContext(){
     <h2>${AE2 ? "Who's who" : "Who knows what"}</h2>
     <p class="muted">You only see your own ${AE2 ? "papers" : "contacts"}. What the others know reaches you by talking to ${st.mode === "2" ? "your partner" : "your group"}.</p>
     <div class="contacts">${roles().map(r => `<div><b>${esc(roleName(r))}</b>${r.id===st.role?" (you)":""}<br><span class="muted">${r.characters.map(ch => `${esc(ch.name)}, ${esc(ch.title)}`).join(" · ")}</span></div>`).join("")}</div>`}`;
+  linkWeb($("#main > .prose"));
 }
 
 function videoHTML(V){   // a video to watch before the reading (Andrew, 17 Dec 2026): a link, never an embed, so the page sets no third-party cookies
@@ -1494,7 +1577,17 @@ function tabListening(){
   const L = S.listening, key = listeningAnswers(), done = !!(st.mcqDone && key), X = listeningExtra();
   const n = L.questions.length, right = done ? L.questions.filter((q,i) => st.mcq[i] === key[i]).length : 0;
   $("#main").innerHTML = `
-    ${L.src
+    ${L.src && L.call
+      ? `<p>${SOLO ? "Join the call:" : "Your teacher may play this to the whole room. If not, play it on your own device, with headphones:"} <b>${esc(L.name)}</b> (you can play it twice). Answer while you listen${key ? ", then press <b>Check my answers</b>" : ""}.</p>
+         <div class="call" id="callBox"><div class="callBar"><span>● ${esc(L.call.title || L.name)}</span><span id="callT">0:00</span></div>
+           <div class="callShare"><img id="callShareImg" alt=""><span class="lab" id="callShareLab"></span></div>
+           <div class="callGrid n${L.call.tiles.length > 6 ? 8 : L.call.tiles.length > 4 ? 6 : 4}">${L.call.tiles.map(x => `<div class="tile" data-who="${esc(x.who)}"><img src="${esc(x.img)}" data-still="${esc(x.img)}" data-talk="${esc(x.talk || x.img)}" alt="${esc(x.name)}"><span class="lab"><span class="mic">🎙</span> ${esc(x.name)}<span class="org"> · ${esc(x.org)}</span></span></div>`).join("")}</div></div>
+         <audio controls preload="none" src="${esc(L.src)}" id="callAudio" style="width:100%;margin-top:8px"></audio>`
+      : L.src && L.scene
+      ? `<p>${SOLO ? "Watch and listen to" : "Your teacher may play this to the whole room. If not, watch and listen on your own device, with headphones:"} <b>${esc(L.name)}</b> (you can play it twice). The pictures follow the conversation. Answer while you listen${key ? ", then press <b>Check my answers</b>" : ""}.</p>
+         <figure class="scene"><img id="sceneImg" src="${L.scene[0].src}" alt="${esc(L.scene[0].alt)}"><figcaption class="muted small" id="sceneN">1 / ${L.scene.length}</figcaption></figure>
+         <audio controls preload="none" src="${esc(L.src)}" id="sceneAudio" style="width:100%"></audio>`
+      : L.src
       ? `<p>${SOLO ? "Listen to" : "Your teacher may play this to the whole room. If not, listen on your own device, with headphones:"} <b>${esc(L.name)}</b> (you can play it twice) and answer while you listen${key ? ", then press <b>Check my answers</b>" : ""}.</p>
          <audio controls preload="none" src="${esc(L.src)}" style="width:100%"></audio>
          <p class="muted small">If the player doesn't work: <a href="${esc(L.src)}" target="_blank" rel="noopener">open the MP3</a>.</p>`
@@ -1511,6 +1604,31 @@ function tabListening(){
       : `<p style="margin-top:18px"><button type="button" class="btn" id="checkL">Check my answers</button>
            <span class="muted small">You can't change your answers afterwards.</span></p><p id="checkMsg" class="small" aria-live="polite"></p>`}
     ${trustHTML(L, X)}`;
+  const ca = $("#callAudio");
+  if (ca && L.call) ca.ontimeupdate = () => {   // the call: light the speaker's tile, show a shared screen
+    const tm = ca.currentTime, ln = (L.call.lines || []).find(l => tm >= l.start && tm < l.end + 0.2);
+    document.querySelectorAll("#callBox .tile[data-who]").forEach(x => {
+      const on = !!ln && x.dataset.who === ln.who && !ca.paused, im = x.querySelector("img");
+      x.classList.toggle("on", !!ln && x.dataset.who === ln.who);
+      // talking: mostly the talking picture, with short natural pauses (the still) every second or two
+      const talk = on && (Math.floor(tm * 1.7) % 5 !== 3);
+      const want = talk ? im.dataset.talk : im.dataset.still;
+      if (im.getAttribute("src") !== want) im.src = want;
+    });
+    Object.entries(L.call.leaves || {}).forEach(([who, at]) => {   // people who leave the call (31 Dec 2026)
+      const x = document.querySelector(`#callBox .tile[data-who="${who}"]`); if (x) x.hidden = tm >= at; });
+    const sh = (L.call.shares || []).find(s => tm >= s.start && tm < s.end), box = $("#callBox");
+    if (sh) { const im = $("#callShareImg"); if (im.getAttribute("src") !== sh.img) { im.src = sh.img; im.alt = sh.alt || ""; }
+      const who = L.call.tiles.find(x => x.who === sh.who); $("#callShareLab").textContent = `Screen shared by ${who ? who.name : ""}`; }
+    box.classList.toggle("sharing", !!sh);
+    $("#callT").textContent = `${Math.floor(tm / 60)}:${String(Math.floor(tm % 60)).padStart(2, "0")}`;
+  };
+  const sa = $("#sceneAudio");
+  if (sa && L.scene) sa.ontimeupdate = () => {   // the flick book: the card whose start has passed
+    let k = 0; L.scene.forEach((c, j) => { if (sa.currentTime >= c.start) k = j; });
+    const im = $("#sceneImg");
+    if (im && im.dataset.k !== String(k)) { im.dataset.k = k; im.src = L.scene[k].src; im.alt = L.scene[k].alt; $("#sceneN").textContent = `${k + 1} / ${L.scene.length}`; }
+  };
   $("#main").onchange = e => {
     if (!e.target.name) return;
     if (e.target.name.startsWith("trust_") && !st.trustDone) { st.trust[e.target.name.slice(6)] = e.target.value; save(); }
@@ -1550,7 +1668,7 @@ function tabSimReading(){
         ${A.source ? `<p class="muted small" style="margin:0 0 6px">${esc(A.source)}</p>` : ""}
         <h2 style="margin:0 0 6px">${esc(A.title)}</h2>
         ${A.standfirst ? `<p class="lede" style="margin:0 0 14px"><i>${esc(A.standfirst)}</i></p>` : ""}
-        <div class="prose">${A.text.split("\n\n").map((p, i) => `<p>${A.numbered ? `<b class="pn">${i + 1}</b> ` : ""}${hlHTML(p, "art", "p" + i)}</p>`).join("")}</div>
+        <div class="prose">${A.text.split("\n\n").map((p, i) => `<p>${A.numbered ? `<b class="phn">${i + 1}</b> ` : ""}${hlHTML(p, "art", "p" + i)}</p>`).join("")}</div>
       </div></article>
       ${R.vocab ? `<details style="margin-top:14px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fff" open><summary style="cursor:pointer"><b>Useful language from the article</b> <span class="muted small">(${R.vocab.length} expressions, not tested)</span></summary>
         ${R.vocab.map(v => `<div style="margin-top:10px"><b>${esc(v.term)}</b> <span class="small">${esc(v.gloss)}</span><br><span class="small muted"><i>${esc(v.example)}</i></span>${v.de ? ` <details style="display:inline-block;vertical-align:top" class="small"><summary style="cursor:pointer;color:var(--pine);list-style:none">Deutsch</summary>${esc(v.de)}</details>` : ""}</div>`).join("")}</details>` : ""}
@@ -1688,7 +1806,7 @@ function tabArticle(){
         ${A.source ? `<p class="muted small" style="margin:0 0 6px">${esc(A.source)}</p>` : ""}
         <h2 style="margin:0 0 6px">${esc(A.title)}</h2>
         ${A.standfirst ? `<p class="lede" style="margin:0 0 14px"><i>${esc(A.standfirst)}</i></p>` : ""}
-        <div class="prose">${A.text.split("\n\n").map((p, i) => `<p>${A.numbered ? `<b class="pn">${i + 1}</b> ` : ""}${hlHTML(p, "art", "p" + i)}</p>`).join("")}</div>
+        <div class="prose">${A.text.split("\n\n").map((p, i) => `<p>${A.numbered ? `<b class="phn">${i + 1}</b> ` : ""}${hlHTML(p, "art", "p" + i)}</p>`).join("")}</div>
       </div></article>
     </div>
     <div class="qpanel"><h2>Questions on the article</h2><p class="qcount" id="qcount" aria-live="polite" data-parts="${esc(JSON.stringify(parts.map(p => p.id)))}">${tabCount(parts, "reading")}</p>
@@ -2001,7 +2119,20 @@ function mailHTML(c){
 // The sender's photo from the Who's who face library (Andrew, 11 Nov 2026), when there is one
 function mailAv(c){   // S.who.groups[].people[] (build.py who_data); read at render time, after a locked page is opened
   const p = ((S.who || {}).groups || []).flatMap(g => g.people).find(x => x.name === c.name && x.photo);
-  return p ? `<img class="mav" src="${p.photo}" alt="">` : ""; }
+  return p ? `<img class="mav${p.photo_big ? " zoom" : ""}" src="${p.photo}" alt="${p.photo_big ? esc(p.name) : ""}"${p.photo_big ? ` data-big="${p.photo_big}" data-name="${esc(p.name)}" title="Tap to see ${esc(p.name)}"` : ""}>` : ""; }
+// Tap a sender's photo to see their profile picture, large (Andrew, 23 Dec 2026: "so that the students can see a larger
+// square version and recognise them"). Only people with a <code>_<id>_large.jpg get it.
+document.addEventListener("click", e => {
+  const z = e.target.closest && e.target.closest("img.zoom");
+  if (z) {
+    e.preventDefault(); e.stopPropagation();
+    let box = document.getElementById("zoomBox");
+    if (!box) { box = document.createElement("div"); box.id = "zoomBox"; box.onclick = () => box.remove(); document.body.appendChild(box); }
+    box.innerHTML = `<figure><img src="${z.dataset.big}" alt="${z.dataset.name}"><figcaption>${z.dataset.name}</figcaption></figure>`;
+    return;
+  }
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("zoomBox")?.remove(); });
 // Pictures attached to an email (from 27 Oct 2026, design sims): "attachments": [{"src", "alt", "caption"}] on a
 // character; build.py embeds them. Tap a picture to see it full size.
 function attachHTML(c){
@@ -2151,6 +2282,8 @@ function tabDecisions(){
         : `<label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
         <textarea id="hw_${d.id}" data-hw="${d.id}">${esc(st.however[d.id]||"")}</textarea>`}
       </div>`).join("")}
+    ${!S.slides || EXAM || CHOOSE1 ? "" : all ? `<div class="slidesReady"><b>Your slides are ready</b><div class="prose"><p>Here is a ready-made deck for the decisions your ${pair() ? "pair" : "group"} made. The slides only show the headlines and a few facts: the reasons are yours. Prepare what you will <b>say</b> for each slide, using what you read and heard, then present it to the class.</p><p><a href="${esc(S.slides.base)}${S.decisions.map(d => st.decisions[d.id]).join("")}.html" target="_blank" rel="noopener">Open your slides ↗</a></p></div></div>`
+          : `<p class="muted small">When you've made all ${num(S.decisions.length)} decisions, your slides will appear here.</p>`}
     ${!S.newsflash ? "" : all ? `<div class="flash"><b>Breaking news</b><div class="prose">${esc(unscramble(S.newsflash, `${S.salt}|newsflash`)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div></div>`
           : `<p class="muted small">When you've chosen all ${num(S.decisions.length)}, some breaking news will appear here.</p>`}
     </div>${NB_PANEL()}</div>`;
@@ -2350,6 +2483,7 @@ function tabSubmit(){
       return d ? `<p class="sectask">You're writing about <b>${esc(d.title)}</b> (you chose ${esc(st.decisions[d.id])}). Only this decision is marked: don't argue the other one (a sentence on how your choice affects it is fine). To change, go back to Decisions.</p>`
                : `<p class="sectask">First choose <b>ONE</b> of the ${num(S.decisions.length)} decisions on the Decisions tab: your ${esc(W.label)} is about that one only.</p>`; })() : ""}
     ${W.section ? `<p class="sectask">${wordGuide(W)} ${sectionTaskHTML(W.section)}</p><p class="small muted">Your own inbox has what you need for a good section. For a better one, listen to your ${pair() ? "partner" : "team"}: a fact or an objection from ${pair() ? "your partner's" : "a teammate's"} contacts, or a link to what the ${pair() ? "two of you" : "team"} decided elsewhere, takes it higher.</p>`
+      : W.questions ? `<p>${esc(W.intro || "Answer the questions.")}</p>`
       : S.workshop && W.short ? `<p>${wordGuide(W)} ${esc(W.short)}</p>`   // a workshop sim: one short task, everything else folded away below (Andrew, 20 Dec 2026: "a lot of text - that could be really off putting")
       : `<p>${wordGuide(W)} Your ${esc(W.label)} should:</p>
     <ul>${W.instructions.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`}
@@ -2361,14 +2495,18 @@ function tabSubmit(){
     ${PICKS && W.section && !S.workshop ? `<p class="small" style="margin:10px 0 0"><b>Your picks for this text:</b></p>${picksHTML(true)}` : ""}
     ${S.workshop ? wsWriteHTML(W) : ""}
     ${W.genre ? genreHTML(W) : ""}
-    ${S.rubric && !S.workshop ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${esc(W.label)}</summary>
+    ${S.rubric && !S.workshop ? `<details class="rubric" id="rubric" ${st.rubricOpen ? "open" : ""}><summary>What makes a strong ${W.questions ? "answer" : esc(W.label)}</summary>
       <p class="small">The eight argument moves. Your feedback and your exam grade come from which ones you make, and how well. ${W.section ? (pair() ? "In your section: your own inbox is good, your partner's information is better, the best the two of you had is best." : "In your section: your own inbox is good, your team's information is better, the best your team had is best.") : "Your own reasoning is good, a source from the texts is better, the best source in the texts is best."}</p>
       ${S.rubric.map(c => `<h3>${c.colour ? `<span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${esc(c.colour)};margin-right:6px"></span>` : ""}${esc(c.name)}${c.core === false ? ` <span class="small muted">(an extra)</span>` : ""}</h3><p class="aim small">${esc(c.aim)}</p><ul class="small">${((W.section && c.look_for_section) || c.look_for).map(x => pair() ? x.replace(/a teammate's/g, "your partner's").replace(/teammate/g, "partner").replace(/The team's/g, "The pair's").replace(/the team/g, "the two of you") : x).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}
       ${S.referencing ? `<h3>${esc(S.referencing.name)} <span class="small muted">(academic writing)</span></h3><p class="aim small">${esc(S.referencing.aim)}</p>` : ""}
       <p class="small muted">Practise them in Write It Well: extras.simlearn.online/exam-writing/. The extras can make up for a gap elsewhere, and the order doesn't matter. Keep to the word guide: one precise sentence can be enough for a move, and a longer text isn't better for being longer.</p></details>` : ""}
     <div class="writegrid"><div>
-      <textarea class="memo" id="memo" placeholder="Write here. Your text is kept in this tab until you close it.">${esc(st.memo)}</textarea>
-      <div class="count" id="count"></div></div>
+      ${W.questions ? W.questions.map((q, i) => `<div class="qa"><label for="q_${esc(q.id)}"><b>${i + 1}. ${esc(q.q)}</b></label>
+        <span class="qmove small muted">${esc(q.move)} · about ${q.words ? q.words.join("–") : "40–80"} words</span>
+        <textarea class="memo qbox" id="q_${esc(q.id)}" data-q="${esc(q.id)}" rows="4" placeholder="Your answer">${esc((st.qa || {})[q.id] || "")}</textarea>
+        <div class="count small" data-qc="${esc(q.id)}"></div></div>`).join("")
+      : `<textarea class="memo" id="memo" placeholder="Write here. Your text is kept in this tab until you close it.">${esc(st.memo)}</textarea>
+      <div class="count" id="count"></div>`}</div>
       <details class="nbpanel" id="nbpanel" ${st.nbClosed ? "" : "open"}><summary id="nbhead">${NB_TITLE}<span id="nbcount"></span></summary><p id="nblive" class="small muted" aria-live="polite"></p><section class="nb" data-nb="submit"></section></details>
     </div>
 
@@ -2383,10 +2521,21 @@ function tabSubmit(){
     <div id="out"></div>
     <div id="ending"></div>
     ${S.model ? `<p class="small muted">A model answer is on the <b>Model answer</b> tab, whenever you want it: before you write, to see what a good text does, or afterwards, to compare.</p>` : ""}`;
-  const memo = $("#memo"), count = () => { const n = words(memo.value); $("#count").textContent = `${n} word${n===1?"":"s"}`; };
-  memo.oninput = () => { st.memo = memo.value; save(); count(); }; count();
-  const keep = () => { memoPos = memo.selectionStart; };
-  ["keyup","click","select","input","blur"].forEach(ev => memo.addEventListener(ev, keep));
+  const memo = $("#memo");
+  if (memo) {
+    const count = () => { const n = words(memo.value); $("#count").textContent = `${n} word${n===1?"":"s"}`; };
+    memo.oninput = () => { st.memo = memo.value; save(); count(); }; count();
+    const keep = () => { memoPos = memo.selectionStart; citeTarget = "memo"; };
+    ["keyup","click","select","input","blur"].forEach(ev => memo.addEventListener(ev, keep));
+  }
+  document.querySelectorAll("textarea.qbox").forEach(b => {   // questions week
+    const id = b.dataset.q, c = document.querySelector(`[data-qc="${id}"]`);
+    const count = () => { const n = words(b.value); c.textContent = `${n} word${n===1?"":"s"}`; };
+    b.oninput = () => { st.qa = st.qa || {}; st.qa[id] = b.value; qaCompile(); save(); count(); $("#out").innerHTML = ""; };
+    const keep = () => { memoPos = b.selectionStart; citeTarget = b.id; };
+    ["keyup","click","select","input","blur"].forEach(ev => b.addEventListener(ev, keep));
+    count();
+  });
   memoPos = null; refreshNotebook();
   $("#nbpanel").ontoggle = e => { st.nbClosed = !e.target.open; save(); };
   const rb = $("#rubric"); if (rb) rb.ontoggle = () => { st.rubricOpen = rb.open; save(); };
@@ -2413,7 +2562,7 @@ function tabWho(){
       <div class="whogrid">${g.people.map(p => {
         const own = isMine(p), others = p.roles.filter(x => x !== mine).map(roleOf);
         return `<div class="whop${own || SOLO ? "" : " other"}">
-          ${p.photo ? `<img class="whoav" src="${p.photo}" alt="">` : `<span class="whoav" style="background:hsl(${hue(p.id)} 45% 42%)">${esc(ini(p.name))}</span>`}
+          ${p.photo ? `<img class="whoav${p.photo_big ? " zoom" : ""}" src="${p.photo}" alt="${p.photo_big ? esc(p.name) : ""}"${p.photo_big ? ` data-big="${p.photo_big}" data-name="${esc(p.name)}" title="Tap to see ${esc(p.name)}"` : ""}>` : `<span class="whoav" style="background:hsl(${hue(p.id)} 45% 42%)">${esc(ini(p.name))}</span>`}
           <div><b>${esc(p.name)}</b><br><span class="small">${esc(p.title)}</span>
           ${SOLO ? "" : `<br><span class="small ${own ? "whotag" : "muted"}">${own ? (AE2 ? "In your research" : "In your inbox") : (pair() ? (AE2 ? "Your partner's research" : "Your partner's inbox") : esc(others.map(r => r.dept && !W.party ? r.label + " · " + r.dept : r.label || "").join("; ")))}</span>`}</div></div>`;
       }).join("")}</div></section>`).join("")}`;
@@ -2435,18 +2584,23 @@ function tabWhoDetail(){
     if (!SOLO && own) tags.push(`<span class="whotag mine">${AE2 ? "In your research" : "In your inbox"}</span>`);
     else if (!SOLO && others.length) tags.push(`<span class="whotag">${pair() ? (AE2 ? "Your partner's research" : "Your partner's inbox") : esc(others.map(r => r.label + (r.dept ? " · " + r.dept : "")).join("; "))}</span>`);
     return `<div class="whop${own || SOLO || !others.length ? "" : " other"}">
-      ${p.photo ? `<img class="whoav" src="${p.photo}" alt="">` : `<span class="whoav" style="background:hsl(${hue(p.id)} 45% 42%)">${esc(ini(p.name))}</span>`}
+      ${p.photo ? `<img class="whoav${p.photo_big ? " zoom" : ""}" src="${p.photo}" alt="${p.photo_big ? esc(p.name) : ""}"${p.photo_big ? ` data-big="${p.photo_big}" data-name="${esc(p.name)}" title="Tap to see ${esc(p.name)}"` : ""}>` : `<span class="whoav" style="background:hsl(${hue(p.id)} 45% 42%)">${esc(ini(p.name))}</span>`}
       <div><b>${esc(p.name)}</b><br><span class="small muted">${esc(p.title || "")}</span>${p.line ? `<span class="small wholine">${esc(p.line)}</span>` : ""}
+      ${S.web && S.web.people && S.web.people[p.id] ? `<span class="small weblinks">${Object.entries(S.web.people[p.id]).map(([k, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join(" · ")}</span>` : ""}
       ${tags.length ? `<div style="margin-top:4px">${tags.join(" ")}</div>` : ""}</div></div>`;
   };
   const [team, ...out] = W.orgs;
   $("#main").innerHTML = `<h2>Who's who</h2>
     <p class="small muted">The organisations in this case and the people in each. ${SOLO ? "" : (pair() ? "Your partner hears from" : W.party ? "The other sides hear from" : "Your teammates hear from") + " the greyed-out people."}</p>
-    <div class="whoov"><div class="team"><b>${esc(team.name)}</b><small>${esc(team.rel || "")}</small></div>${out.map(o => `<div><b>${esc(o.short || o.name)}</b><small>${esc(o.rel || "")}</small></div>`).join("")}</div>
-    ${W.orgs.map((o, i) => `<section class="whoorg${i ? "" : " team"}"><h3>${esc(o.name)}<span class="whorel">${esc(o.rel || "")}</span></h3>
+    <div class="whoov"><div class="team whogo" role="button" tabindex="0" data-go="whoorg_0" title="Jump to ${esc(team.name)}"><b>${esc(team.name)}</b><small>${esc(team.rel || "")}</small></div>${out.map((o, i) => `<div class="whogo" role="button" tabindex="0" data-go="whoorg_${i + 1}" title="Jump to ${esc(o.name)}"><b>${esc(o.short || o.name)}</b><small>${esc(o.rel || "")}</small></div>`).join("")}</div>
+    ${W.orgs.map((o, i) => `<section class="whoorg${i ? "" : " team"}" id="whoorg_${i}"><h3>${esc(o.name)}<span class="whorel">${esc(o.rel || "")}</span>${S.web && S.web.orgs && S.web.orgs[o.id] ? " " + (typeof S.web.orgs[o.id] === "string" ? {website: S.web.orgs[o.id]} : S.web.orgs[o.id]) && Object.entries(typeof S.web.orgs[o.id] === "string" ? {website: S.web.orgs[o.id]} : S.web.orgs[o.id]).map(([k, u]) => `<a class="small weblink" href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join(" · ") : ""}</h3>
       ${o.what ? `<p class="whowhat small">${esc(o.what)}</p>` : ""}
       ${o.people.length ? `<div class="whogrid">${[...o.people].sort((a, b) => rank(a) - rank(b)).map(person).join("")}</div>` : ""}</section>`).join("")}
     ${W.also.length ? `<section class="whoorg"><h3>Also mentioned</h3><ul class="whoalso small">${W.also.map(([n, l]) => `<li><b>${esc(n)}</b>: ${esc(l)}</li>`).join("")}</ul></section>` : ""}`;
+  document.querySelectorAll(".whogo").forEach(b => {   // the boxes at the top jump to their organisation (1 Jan 2027)
+    const go = () => { const s = document.getElementById(b.dataset.go); if (s) s.scrollIntoView({behavior: "smooth", block: "start"}); };
+    b.onclick = go; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
 }
 
 /* ---------- What happened next (11 Nov 2026: moved here from the teacher's feedback, so students read the story
@@ -2459,7 +2613,7 @@ function showEnding(){
   if (!box || !E) return;
   if (!st.ending) {
     // only after "Create my submission" has worked (st.handed), with every decision made: never before hand-in
-    const B = S.budget, ready = st.handed && (B ? budgetOK() : S.decisions.every(d => st.decisions[d.id])) && words(st.memo || "") >= 50;
+    const B = S.budget, ready = st.handed && (B ? budgetOK() : S.decisions.every(d => st.decisions[d.id])) && answerWords() >= 50;
     box.innerHTML = ready ? `<div class="consent"><b>What happened next?</b>
       <p class="small">Now that you've handed in, read how the story ends for ${SOLO ? "your" : "your group's"} decisions. You see the ending for the decisions as they are now, and it doesn't change afterwards.</p>
       <button type="button" class="btn" id="endbtn">Show what happened next</button></div>` : "";
@@ -2622,9 +2776,11 @@ function makeSubmission(){
   if (openDec.length) missing.push(B ? `Your group's budget isn't within ${money(B.tolerance)} of ${money(B.target)} yet (Budget).`
                                       : CHOOSE1 ? "Choose ONE decision and tick A or B for it (Decisions): it's the decision you write about."
                                       : `${EXAM || SOLO ? "Your" : "Your group's"} answer is missing for ${openDec.map(d => d.title.split(" — ")[0]).join(", ")} (Decisions).`);
-  if (words(st.memo) < 50) missing.push("Your text is very short — write your " + W.label + " first.");
+  if (W.questions) { const open = W.questions.map((q, i) => words((st.qa || {})[q.id] || "") < 10 ? i + 1 : 0).filter(Boolean);
+    if (open.length && answerWords() >= 50) missing.push(`Not answered yet: question${open.length > 1 ? "s" : ""} ${open.join(", ")}. You can still hand in.`); }
+  if (answerWords() < 50) missing.push("Your text is very short — write your " + W.label + " first.");
   $("#issues").innerHTML = missing.map(m => `<p>${esc(m)}</p>`).join("");
-  if (openDec.length || words(st.memo) < 50) { $("#out").innerHTML = ""; return; }
+  if (openDec.length || answerWords() < 50) { $("#out").innerHTML = ""; return; }
 
   const ai = NO_CONSENT || st.consent ? "yes" : "no";
   const choices = r.characters.map(c => `${c.id}=${(AE2 ? (PRACTICE ? c.offers.map(o => o.id).join("") : (st.opened || {})[c.id]) : st.choices[c.id]) || "-"}`).join(", ");   // ae2: the drawers opened, e.g. "ac"
