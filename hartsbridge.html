@@ -229,6 +229,13 @@ legend{font-weight:600;margin-bottom:.5rem}
 .total{position:sticky;bottom:0;background:var(--paper);border-top:2px solid var(--pine);padding:10px 0;margin-top:8px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:600}
 .total .off{color:var(--warn)} .total .on{color:var(--pine)}
 .slidesReady{background:#eef6ee;border:1px solid #9cc3a0;border-radius:10px;padding:12px 14px;margin:14px 0}
+.sbSlide{background:#fff;border:1px solid #cfe0cf;border-radius:8px;padding:10px 12px;margin:10px 0}.sbSlide h4{margin:0 0 6px;font-size:15px}
+.sbSlide .mineTag{font-size:11px;background:#2f6f3a;color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.sbField{margin:6px 0}.sbField label{display:block;font-size:13px;font-weight:600}.sbField .hint{font-size:12px;color:#5e6b5e;margin:0 0 3px}
+.sbField input{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #b9cbb9;border-radius:6px;font:inherit}
+.sbField .wc{font-size:11px;color:#5e6b5e;text-align:right}.sbField .wc.over{color:#b42318;font-weight:600}
+.sbBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.sbBtns a{display:inline-block;padding:7px 12px;border-radius:7px;border:1px solid #2f6f3a;text-decoration:none;color:#2f6f3a;font-weight:600}
+.sbBtns a.final{background:#2f6f3a;color:#fff}
 .flash{border:2px solid var(--amber);border-radius:12px;padding:14px 16px;margin-top:22px;background:var(--amber-bg)}
 .flash .prose{white-space:pre-line}
 .cite{font-size:.9rem;color:var(--ink-2);border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:12px 0 0}
@@ -1332,7 +1339,7 @@ document.addEventListener("input", e => {
 
 /* ---------- main shell ---------- */
 const PRACTICE = !!S.practice;   // a practice paper (Andrew, 10 Nov 2026): no First look, no drawers; it works like the paper exam
-const ALL_TABS = [["context","Context"], ...(S.who ? [["who","Who's who"]] : []), ...(AE2 ? [["listening","Listening"], ...(PRACTICE ? [] : [["firstlook","First look"]])] : [...(PRACTICE ? [] : [["firstlook","First look"]]),["listening","Listening"],["article","Reading"]]),["inbox", AE2 ? "Research" : "Inbox"],["decisions", B ? "Budget" : "Decisions"], ...(S.workshop ? [["workshop", S.workshop.tab || "Workshop"]] : []),["submit","Write & submit"], ...(S.model ? [["model","Model answer"]] : [])];
+const ALL_TABS = [["context","Context"], ...(S.who ? [["who","Who's who"]] : []), ...(AE2 ? [["listening","Listening"], ...(PRACTICE ? [] : [["firstlook","First look"]])] : [...(PRACTICE ? [] : [["firstlook","First look"]]),["listening","Listening"],["article","Reading"]]),["inbox", AE2 ? "Research" : "Inbox"],["decisions", B ? "Budget" : "Decisions"], ...(S.workshop ? [["workshop", S.workshop.tab || "Workshop"]] : []), ...(S.writing ? [["submit","Write & submit"]] : []), ...(S.model ? [["model","Model answer"]] : [])];
 const partTab = p => p.tab || "emails";
 const EXAM_TABS = EXAM ? (EX.article
   ? [["context","Situation"], ...(EX.listening ? [["listening","Listening"]] : []), ["article","Article"], ["reading", DOCS === "emails" ? "Emails" : "Briefing notes"], ["decisions","Decisions"], ["submit","Write & submit"]]
@@ -2240,6 +2247,39 @@ function wirePanel(){ $("#nbpanel").ontoggle = e => { st.nbClosed = !e.target.op
 const PICKS = !!S.picks, PICK_SLOTS = [["for", "The best reason or figure for your choice"], ["against", "The best reason or figure against your choice"]];
 let pickOpen = null;
 // redraw without the page jumping (Andrew, 16 Dec 2026: "it kind of jumps - can it stay still?")
+// Slides week (2 Jan 2027, Andrew: "what are we supposed to do with these, just read them out?"): the deck gives the
+// what; the group types the why into guided boxes, previews it on the real slides and saves the final deck as a PDF
+// for Moodle. The words travel to the deck page in its address (#t=…), so nothing leaves the browser.
+const SB_LIMITS = {why: 15, proof: 12, q: 15, a: 25, names: 20};
+function sbWords(v){ return (v || "").trim().split(/\s+/).filter(Boolean).length; }
+function sbField(key, kind, label, hint, ph){
+  const v = ((st.slideText || {})[key] || ""), n = sbWords(v), lim = SB_LIMITS[kind];
+  return `<div class="sbField"><label for="sb_${key.replace('.', '_')}">${label}</label>${hint ? `<p class="hint">${hint}</p>` : ""}
+    ${kind === "a" ? `<textarea id="sb_${key.replace('.', '_')}" data-sb="${key}" data-lim="${lim}" rows="2" placeholder="${esc(ph)}" style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid #b9cbb9;border-radius:6px;font:inherit;min-height:0">${esc(v)}</textarea>`
+      : `<input id="sb_${key.replace('.', '_')}" data-sb="${key}" data-lim="${lim}" value="${esc(v)}" placeholder="${esc(ph)}">`}
+    <div class="wc${n > lim ? " over" : ""}" data-wc="${key}">${n} / ${lim} words</div></div>`;
+}
+function sbLink(){
+  const T = {}; Object.entries(st.slideText || {}).forEach(([k, v]) => { const [a, b] = k.split("."); if (b) { T[a] = T[a] || {}; T[a][b] = v; } else T[a] = v; });
+  const h = btoa(unescape(encodeURIComponent(JSON.stringify(T)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return `${S.slides.base}${S.decisions.map(d => st.decisions[d.id]).join("")}.html#t=${h}`;
+}
+function slidesBuilder(){
+  const SL = S.slides, mine = (SL.present || {})[(role() || {}).id], G = SL.guide || {};
+  return `<div class="slidesReady"><b>Your slides: now make them yours</b><div class="prose">
+    <p>The slides show <b>what</b> your ${pair() ? "pair" : "group"} decided. You add <b>why</b>: agree the words together, then type them in here. Keep each box short: a slide is read in seconds.</p></div>
+    ${S.decisions.map((d, i) => `<div class="sbSlide"><h4>Slide ${i + 2}: ${esc(SL.labels[d.id] || d.title)}${mine === d.id && !pair() ? `<span class="mineTag">you present this one</span>` : ""}</h4>
+      ${sbField(d.id + ".why", "why", "Why this?", (G[d.id] || {}).reason || "One reason, in a full sentence.", "We chose this because …")}
+      ${sbField(d.id + ".proof", "proof", "The proof", (G[d.id] || {}).proof || "One figure or fact from your sources, and who said it.", "e.g. a figure … (name)")}</div>`).join("")}
+    <div class="sbSlide"><h4>Slide ${S.decisions.length + 2}: You might be asking…</h4>
+      ${sbField("ask.q", "q", "The hardest question you expect", G.q || "The strongest objection to your plan, as the client would ask it.", "But what if …?")}
+      ${sbField("ask.a", "a", "Your answer", G.a || "Answer it with a reason, and a fact if you have one.", "Then …, because …")}</div>
+    <div class="sbSlide"><h4>Slide 1: the cover</h4>${sbField("names", "names", "Your names", "", "Names of everyone presenting")}</div>
+    <div class="sbBtns"><a href="${esc(sbLink())}" target="_blank" rel="noopener" id="sbPreview">Preview your slides ↗</a>
+      <a href="${esc(sbLink())}" target="_blank" rel="noopener" class="final" id="sbFinal">Final version (save as PDF) ↗</a></div>
+    <p class="small muted" style="margin:8px 0 0">The final version opens your deck with a <b>Save as PDF</b> button: upload that PDF to Moodle. Present from the same deck.</p></div>`;
+}
+
 function renderStill(){ const y = window.scrollY; render(); window.scrollTo(0, y); }
 function pickItems(){
   const reg = hlRegistry();
@@ -2295,7 +2335,7 @@ function tabDecisions(){
     ${EXAM && readingParts("decisions").length ? `<div class="examq"><p class="qcount" id="qcount" aria-live="polite">${qCount("reading")} (all reading)</p>${readingParts("decisions").map(qPartHTML).join("")}</div>` : ""}
     <p>${CHOOSE1 ? `Choose <b>ONE</b> of the ${num(S.decisions.length)} decisions to write about, and tick A or B for it, <b>on your own</b>, using what you read and heard. Leave the other one blank: only the decision you choose is marked, and either is an equally good choice. Ticking the other decision moves your choice to it. Your choice isn't marked here: what counts is how you explain it in your ${esc(S.writing.label)}.`
          : EXAM ? `Make the ${num(S.decisions.length)} decisions <b>on your own</b>, using what you read and heard. Your choices aren't marked here: what counts is how you explain them in your ${esc(S.writing.label)}.`
-               : SOLO ? `Make the ${num(S.decisions.length)} decisions and enter your answers here.${PICKS ? ` On the decision you're writing about, pick the best reason or figure for your choice and against it${SOLO ? "" : ": from your own highlights, or from what a " + (pair() ? "partner" : "teammate") + " told you"}.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`}` : `Agree the ${num(S.decisions.length)} decisions <b>${pair() ? "together" : "as a group"}</b>, then ${pair() ? "both of you enter" : "everyone enters"} the same answers here.${PICKS ? ` On the decision you're writing about, pick the best reason or figure for your choice and against it${SOLO ? "" : ": from your own highlights, or from what a " + (pair() ? "partner" : "teammate") + " told you"}.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your writing.`}`} Your highlights are beside the decisions.</p>
+               : SOLO ? `Make the ${num(S.decisions.length)} decisions and enter your answers here.${PICKS ? ` On the decision you're writing about, pick the best reason or figure for your choice and against it${SOLO ? "" : ": from your own highlights, or from what a " + (pair() ? "partner" : "teammate") + " told you"}.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your ${S.writing ? "writing" : "pitch"}.`}` : `Agree the ${num(S.decisions.length)} decisions <b>${pair() ? "together" : "as a group"}</b>, then ${pair() ? "both of you enter" : "everyone enters"} the same answers here.${PICKS ? ` On the decision you're writing about, pick the best reason or figure for your choice and against it${SOLO ? "" : ": from your own highlights, or from what a " + (pair() ? "partner" : "teammate") + " told you"}.` : ` For each one, note the biggest risk or strongest objection and your answer to it: you'll need it in your ${S.writing ? "writing" : "pitch"}.`}`} Your highlights are beside the decisions.</p>
     <div class="writegrid"><div>
     ${S.decisions.map(d => `
       <div class="dec"><h3>${esc(d.title)}</h3>
@@ -2305,13 +2345,15 @@ function tabDecisions(){
         : `<label class="small muted" for="hw_${d.id}">${OBJECTION}</label>
         <textarea id="hw_${d.id}" data-hw="${d.id}">${esc(st.however[d.id]||"")}</textarea>`}
       </div>`).join("")}
-    ${!S.slides || EXAM || CHOOSE1 ? "" : all ? `<div class="slidesReady"><b>Your slides are ready</b><div class="prose"><p>Here is a ready-made deck for the decisions your ${pair() ? "pair" : "group"} made. The slides only show the headlines and a few facts: the reasons are yours. Prepare what you will <b>say</b> for each slide, using what you read and heard, then present it to the class.</p><p><a href="${esc(S.slides.base)}${S.decisions.map(d => st.decisions[d.id]).join("")}.html" target="_blank" rel="noopener">Open your slides ↗</a></p></div></div>`
+    ${!S.slides || EXAM || CHOOSE1 ? "" : all ? slidesBuilder()
           : `<p class="muted small">When you've made all ${num(S.decisions.length)} decisions, your slides will appear here.</p>`}
+    ${S.writing || EXAM ? "" : `<div id="ending"></div>`}
     ${!S.newsflash ? "" : all ? `<div class="flash"><b>Breaking news</b><div class="prose">${esc(unscramble(S.newsflash, `${S.salt}|newsflash`)).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div></div>`
           : `<p class="muted small">When you've chosen all ${num(S.decisions.length)}, some breaking news will appear here.</p>`}
     </div>${NB_PANEL()}</div>`;
   wirePanel();
   if (EXAM) wireQuestions("reading");
+  if (!S.writing) showEnding();   // a slides week: the ending sits under the slides, after the pitch (2 Jan 2027)
   $("#main").onchange = e => { if (e.target.dataset && e.target.dataset.pickown) { pickOpen = null; renderStill(); return; }
     if (e.target.name && e.target.name.startsWith("dec_")) {
     const id = e.target.name.slice(4);
@@ -2321,6 +2363,13 @@ function tabDecisions(){
     if (pickClick(e)) return;
     const id = CHOOSE1 && e.target.dataset && e.target.dataset.clear; if (id) { delete st.decisions[id]; save(); render(); } };
   $("#main").oninput = e => {
+    if (e.target.dataset.sb) {   // slides week: the group's words for the deck
+      st.slideText = st.slideText || {}; st.slideText[e.target.dataset.sb] = e.target.value; save();
+      const n = sbWords(e.target.value), lim = +e.target.dataset.lim, wc = document.querySelector(`[data-wc="${e.target.dataset.sb}"]`);
+      if (wc) { wc.textContent = `${n} / ${lim} words`; wc.classList.toggle("over", n > lim); }
+      ["#sbPreview", "#sbFinal"].forEach(s => { const a = $(s); if (a) a.href = sbLink(); });
+      return;
+    }
     if (e.target.dataset.hw) { st.however[e.target.dataset.hw] = e.target.value; save(); }
     if (e.target.dataset.pickown) { st.picks = st.picks || {}; const v = e.target.value.trim(); if (v) st.picks[e.target.dataset.pickown] = {own:v}; else delete st.picks[e.target.dataset.pickown]; save(); }
   };
@@ -2354,6 +2403,7 @@ function genreHTML(W){
 // writing.by_role (GUIDE 3c): outside exam-practice weeks and exams, each student writes their role's section of the
 // group's report (one decision), with its own label, word guide and task; otherwise the whole-report task.
 function roleWriting(){
+  if (!S.writing) return {};   // a slides week: nothing written (Second Floor, 2 Jan 2027)
   const W = S.writing, r = role(), t = W.by_role && !W.exam_practice && !EXAM && r && W.by_role[r.id];
   return t ? Object.assign({}, W, {label: t.label || W.label, words: t.words || W.words, words_range: t.words_range || W.words_range, instructions: [t.task], section: t}) : W;
 }
@@ -2636,9 +2686,10 @@ function showEnding(){
   if (!box || !E) return;
   if (!st.ending) {
     // only after "Create my submission" has worked (st.handed), with every decision made: never before hand-in
-    const B = S.budget, ready = st.handed && (B ? budgetOK() : S.decisions.every(d => st.decisions[d.id])) && answerWords() >= 50;
+    const B = S.budget, NW = !S.writing, all = B ? budgetOK() : S.decisions.every(d => st.decisions[d.id]);
+    const ready = NW ? all : st.handed && all && answerWords() >= 50;
     box.innerHTML = ready ? `<div class="consent"><b>What happened next?</b>
-      <p class="small">Now that you've handed in, read how the story ends for ${SOLO ? "your" : "your group's"} decisions. You see the ending for the decisions as they are now, and it doesn't change afterwards.</p>
+      <p class="small">${NW ? `<b>After your pitch</b>, read how the story ends for your ${pair() ? "pair's" : "group's"} decisions.` : `Now that you've handed in, read how the story ends for ${SOLO ? "your" : "your group's"} decisions.`} You see the ending for the decisions as they are now, and it doesn't change afterwards.</p>
       <button type="button" class="btn" id="endbtn">Show what happened next</button></div>` : "";
     const b = $("#endbtn");
     if (b) b.onclick = () => {
